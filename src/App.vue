@@ -8,7 +8,7 @@
                 </button>
                 <a class="navbar-brand" href="#" @click.prevent="goHome">
                     🏠 {{ $gettext('TY Seating Chart') }}
-                    <img src="https://img.shields.io/github/commit-activity/t/tyroneyeh/SeatingChart?logoColor=%23fff&label=Ver.&labelColor=%23fff&color=%23fff" alt="Version" />
+                    <img :src="'https://img.shields.io/github/package-json/v/tyroneyeh/SeatingChart?label='" alt="Version" referrerpolicy="no-referrer" />
                 </a>
                 <div class="collapse navbar-collapse" :class="{ show: toggleNavbar }">
                     <ul class="navbar-nav m-auto">
@@ -209,8 +209,8 @@
 
     <footer class="d-print-none text-end">
         <a href="https://github.com/tyroneyeh/SeatingChart/" target="_blank" rel="noopener noreferrer">
-            <img src="https://img.shields.io/github/last-commit/tyroneyeh/SeatingChart?logo=github" alt="GitHub last commit" />
-            <img src="https://data.jsdelivr.com/v1/package/gh/tyroneyeh/SeatingChart/badge?style=rounded" alt="JSDelivr CDN" class="jsdelivr-badge" />
+            <img :src="'https://img.shields.io/github/package-json/v/tyroneyeh/SeatingChart?label=' + '&copy;' + new Date().getFullYear() + ' ' + $gettext('TY Seating Chart')" alt="Version" referrerpolicy="no-referrer" />
+            <img src="https://data.jsdelivr.com/v1/package/gh/tyroneyeh/SeatingChart/badge?style=rounded" alt="JSDelivr CDN" class="jsdelivr-badge" referrerpolicy="no-referrer" />
         </a>
     </footer>
 </template>

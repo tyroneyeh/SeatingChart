@@ -1,11 +1,14 @@
 {
   "name": "ty-seating-chart",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.472",
   "type": "module",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "dev": "vite",
     "build": "vite build",
+    "update": "npx -y npm-check-updates -u && npm install",
+    "build:latest": "npm run update && npm run build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -15,7 +18,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vite-plugin-singlefile": "^2.3.4"
   }
 }
