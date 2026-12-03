@@ -1,4 +1,6 @@
-## TY座位表 是一個用 VueJS 3 + Bootstrap 5 所寫的一個純前端網頁線上教室座位表
+# TY座位表
+
+一個用 VueJS 3 + Bootstrap 5 所寫的純前端網頁線上教室座位表，使用 Vite 建置為單一 HTML 檔，無後端。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![No Backend](https://img.shields.io/badge/Backend-None-blue.svg)](https://en.wikipedia.org/wiki/Serverless_computing)
@@ -7,7 +9,8 @@
 
 ### 功能
 - 簡單即時的座位安排，用瀏覽器即可操作
-- 純粹使用 VueJS 3 語法與 Bootstrap 5 的 CSS
+- 純粹使用 VueJS 3 語法與 Bootstrap 5 的 CSS，以 Vite 建置為單一 HTML 檔
+- 多班級管理：可新增、切換、重新命名班級，各班級資料獨立保存
 - 定義排與列數以便輸入資料
 - 點選姓名或座號區域進入編輯模式
 - 利用 JSON 與瀏覽器的本地儲存庫來儲存資料
@@ -16,36 +19,20 @@
 - 隨機座位
 - 拖曳名單到座位與交換座位
 - 放大縮小文字
-- 調整字形：注音、拼音或兩者都有
+- 選擇字型：注音、拼音或兩者皆有的字型
+- 班長、副班長與股長設定
+- 座位底色標記
+- 學生照片存於瀏覽器索引式資料庫，可只顯示照片
 - 抽籤功能
-- 頭像儲存於瀏覽器索引式資料庫
 - 文字轉語音
+- 產生分享連結與 QR Code（資料經壓縮後內嵌於網址）
+- 多語系介面，依瀏覽器語言自動切換
 - 列印 (輸出 PDF)
-
-## TY座位表 是一个用 VueJS 3 + Bootstrap 5 所写的一个纯前端网页线上教室座位表
-
-- 网址 https://ty-seatingchart.pages.dev
-
-### 功能
-- 简单即时的座位安排，用浏览器即可操作
-- 纯粹使用 VueJS 3 语法与 Bootstrap 5 的 CSS
-- 定义排与列数以便输入资料
-- 点选姓名或座号区域进入编辑模式
-- 利用 JSON 与浏览器的本地储存库来储存资料
-- 可下载 JSON 资料档备份所输入的内容与上传资料
-- 贴上名单功能
-- 随机座位
-- 拖曳名单到座位与交换座位
-- 放大缩小文字
-- 调整字形：注音、拼音或两者都有
-- 抽签功能
-- 头像储存于浏览器索引式资料库
-- 文字转语音
-- 列印（输出 PDF）
+- 支援離線使用（Service Worker 快取）
 
 ## Students Classroom Seating Chart
 
-TY SeatingChart is a pure front-end online classroom seating chart built with **VueJS 3** + **Bootstrap 5**.
+TY SeatingChart is a pure front-end online classroom seating chart built with **VueJS 3** + **Bootstrap 5**, bundled into a single HTML file with **Vite** — no backend required.
 
 - URL https://ty-seatingchart.pages.dev
 
@@ -53,17 +40,23 @@ TY SeatingChart is a pure front-end online classroom seating chart built with **
 
 ### Features
 - Simple and real-time seat arrangement, directly accessible from the browser
-- Built purely with VueJS 3 syntax and Bootstrap 5 CSS
+- Built purely with VueJS 3 syntax and Bootstrap 5 CSS, bundled into a single HTML file with Vite
+- Multiple class support: create, switch and rename classes, each with independent data
 - Define rows and columns for data input
 - Click on a name or seat number area to enter edit mode
-- Store data using JSON and the browser’s Local Storage
+- Store data using JSON and the browser's Local Storage
 - Download JSON files to back up entered data and upload saved files
 - Paste-in roster feature
 - Random seating assignment
 - Drag and drop to place or swap seats
 - Zoom in and out text
-- Adjust font size: Zhuyin, Pinyin or both
-- Bingo function
-- Avatars store in browser's IndexedDB
+- Choose fonts: Zhuyin, Pinyin or both
+- President, vice president and group leader roles
+- Seat background color marking
+- Student photos stored in the browser's IndexedDB, with photo-only display option
+- Bingo / draw function
 - Text to speech
+- Generate share links and QR codes (data is compressed into the URL)
+- Multi-language UI that follows the browser language
 - Print (Export PDF)
+- Offline support via Service Worker caching
