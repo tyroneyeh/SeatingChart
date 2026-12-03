@@ -5,7 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![No Backend](https://img.shields.io/badge/Backend-None-blue.svg)](https://en.wikipedia.org/wiki/Serverless_computing)
 
-- 網址 https://ty-seatingchart.pages.dev
+- TY座位表網址 https://ty-seatingchart.pages.dev
+
+![Seating Charts](https://cdn.jsdelivr.net/gh/tyroneyeh/SeatingChart/seatingchart.png)
 
 ### 功能
 - 簡單即時的座位安排，用瀏覽器即可操作
@@ -34,9 +36,7 @@
 
 TY SeatingChart is a pure front-end online classroom seating chart built with **VueJS 3** + **Bootstrap 5**, bundled into a single HTML file with **Vite** — no backend required.
 
-- URL https://ty-seatingchart.pages.dev
-
-![Seating Charts](https://cdn.jsdelivr.net/gh/tyroneyeh/SeatingChart/seatingchart.png)
+- TY SeatingChart URL https://ty-seatingchart.pages.dev
 
 ### Features
 - Simple and real-time seat arrangement, directly accessible from the browser
