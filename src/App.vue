@@ -74,7 +74,6 @@
                 </div>
             </div>
         </nav>
-        <div class="alert alert-primary p-1 m-auto text-center" @click="tipsToHide" v-show="!hideTips">{{ $gettext('Please directly click on the name or seat number area to enter information') }}</div>
         <div class="d-flex justify-content-center">
             <div class="overflow-x-auto position-relative">
                 <a class="px-2 mx-1 cursor-pointer" v-for="i in 48" :key="i" :class="{ border: i == 1, 'border border-primary': colorIndex == i }" :style="{ backgroundColor: i == 1 ? '' : `hsl(${(i - 2) * (360 / 48)}, 70%, 85%)` }" @click="colorIndex = i"><span class="visually-hidden"></span></a>
@@ -260,18 +259,6 @@ function setFonts(newVal) {
         localStorage.removeItem('showFonts');
     }
     return newVal;
-}
-
-function getCookie(name) {
-    const value = '; ' + document.cookie;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length == 2) return parts.pop().split(';').shift();
-}
-
-function setCookie(name, value, age) {
-    age = undefined == age ? 60 * 60 * 24 * 14 : age;
-    const secure = location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `${name}=${value}; path=${location.pathname}; max-age=${age}; SameSite=Lax${secure}`;
 }
 
 function splitTextWithSpecialCaseSimple(text) {
@@ -663,11 +650,6 @@ export default {
 
         function triggerUpload() {
             refs.uploadfile.value?.click();
-        }
-
-        function tipsToHide() {
-            refs.hideTips.value = true;
-            setCookie('hideTips', 1);
         }
 
         function getNameByNumber(num) {
@@ -1455,7 +1437,6 @@ export default {
             isDataChanged: ref(0),
             nameBgCtlChecked: ref([]),
             nameBgCtl: reactive([]),
-            hideTips: ref(false),
             highlightedPos: ref(null),
             draggingPos: ref(null),
             colorIndex: ref(-1),
@@ -1589,11 +1570,6 @@ export default {
             if (!dkeys && currentLanguage.value == 'en') {
                 refs.showVertical.value = false;
             }
-            if (dkeys) {
-                tipsToHide();
-            }
-
-            refs.hideTips.value = getCookie('hideTips') == 1;
 
             await applyLoadedData();
 
@@ -1647,8 +1623,6 @@ export default {
             shareData,
             uploadfileChange,
             updateDisplay,
-            tipsToHide,
-            getCookie,
             showPos,
             dragStart,
             drop,
