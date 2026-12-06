@@ -33,9 +33,9 @@ function buildSecurityHeaders(scriptHashes, styleHashes) {
       "default-src 'none'",
       `script-src ${scriptSrc}`,
       `style-src ${styleSrc}`,
-      "img-src 'self' data: https://img.shields.io https://data.jsdelivr.com",
+      "img-src 'self' data:",
       "font-src 'self' https://gcore.jsdelivr.net https://raw.githack.com https://rawcdn.githack.com",
-      "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com https://gcore.jsdelivr.net https://raw.githack.com https://rawcdn.githack.com https://img.shields.io https://data.jsdelivr.com",
+      "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com https://gcore.jsdelivr.net https://raw.githack.com https://rawcdn.githack.com",
       "worker-src 'self'",
       "manifest-src 'self'",
       "base-uri 'none'",
@@ -133,9 +133,20 @@ function observatoryHeadersPlugin() {
   };
 }
 
+function getAppVersion() {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'));
+    if (pkg.version) return String(pkg.version);
+  } catch {}
+  return '1.0.0';
+}
+
 export default defineConfig({
   root: 'src',
   publicDir: false,
+  define: {
+    __APP_VERSION__: JSON.stringify(getAppVersion())
+  },
   plugins: [vue(), viteSingleFile(), observatoryHeadersPlugin()],
   build: {
     outDir: '..',

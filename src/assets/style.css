@@ -132,9 +132,8 @@
 .min-h-2em {
     min-height: 2em;
 }
-.jsdelivr-badge {
-    object-fit: cover;
-    object-position: -51px;
+.app-version-badge {
+    font-size: 0.65em;
 }
 .title-input {
     font-size: inherit;

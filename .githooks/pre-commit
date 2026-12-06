@@ -14,13 +14,16 @@ if git diff --cached --quiet; then
 fi
 
 COMMIT_COUNT=$(git rev-list --count HEAD 2>/dev/null || echo 0)
-NEXT_PATCH=$((COMMIT_COUNT + 1))
+NEXT_COUNT=$((COMMIT_COUNT + 1))
+NEXT_MINOR=$((NEXT_COUNT / 1000))
+NEXT_PATCH=$((NEXT_COUNT % 1000))
 
-NEXT_PATCH="$NEXT_PATCH" node -e '
+NEXT_MINOR="$NEXT_MINOR" NEXT_PATCH="$NEXT_PATCH" node -e '
 const fs = require("node:fs");
 const pkgPath = "package.json";
 if (!fs.existsSync(pkgPath)) process.exit(0);
 
+const nextMinor = process.env.NEXT_MINOR;
 const nextPatch = process.env.NEXT_PATCH;
 const pkgRaw = fs.readFileSync(pkgPath, "utf8");
 const match = pkgRaw.match(/"version"\s*:\s*"(\d+)\.(\d+)\.(\d+)"/);
@@ -30,7 +33,7 @@ if (!match) {
 }
 
 const oldVer = `${match[1]}.${match[2]}.${match[3]}`;
-const newVer = `${match[1]}.${match[2]}.${nextPatch}`;
+const newVer = `${match[1]}.${nextMinor}.${nextPatch}`;
 if (oldVer === newVer) process.exit(0);
 
 const nextPkgRaw = pkgRaw.replace(
