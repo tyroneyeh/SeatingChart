@@ -269,3 +269,29 @@
 .with-pencil:focus::after {
     display: none;
 }
+.tour-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+}
+.tour-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+.tour-spotlight {
+    position: fixed;
+    border-radius: 8px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55), 0 0 0 2px #0d6efd;
+    pointer-events: none;
+    transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+.tour-popover {
+    position: fixed;
+    z-index: 2001;
+    border-radius: 10px;
+    transition: top 0.25s ease, left 0.25s ease;
+}
+.tour-close {
+    font-size: 0.7rem;
+}

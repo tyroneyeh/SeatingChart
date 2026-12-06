@@ -12,10 +12,12 @@
                 </a>
                 <div class="collapse navbar-collapse" :class="{ show: toggleNavbar }">
                     <ul class="navbar-nav m-auto">
-                        <a class="nav-link text-center">{{ $gettext('Columns') }} <input type="number" class="w-50px" v-model="totalX" min="1" ref="totalxs" @change="store" @focus="$event.target.select()" /></a>
-                        <a class="nav-link text-center">{{ $gettext('Rows') }} <input type="number" class="w-50px" v-model="totalY" min="1" ref="totalys" @change="store" @focus="$event.target.select()" /></a>
-                        <a class="nav-link text-center">{{ $gettext('Seats') }} <input type="number" class="w-50px" min="1" ref="totalnums" @change="store" :value="totalX * totalY" :disabled="true" /></a>
-                        <li class="nav-item dropdown position-relative text-center">
+                        <li class="nav-item d-flex flex-wrap justify-content-center align-items-center" data-tour="grid-size">
+                            <a class="nav-link text-center">{{ $gettext('Columns') }} <input type="number" class="w-50px" v-model="totalX" min="1" ref="totalxs" @change="store" @focus="$event.target.select()" /></a>
+                            <a class="nav-link text-center">{{ $gettext('Rows') }} <input type="number" class="w-50px" v-model="totalY" min="1" ref="totalys" @change="store" @focus="$event.target.select()" /></a>
+                            <a class="nav-link text-center">{{ $gettext('Seats') }} <input type="number" class="w-50px" min="1" ref="totalnums" @change="store" :value="totalX * totalY" :disabled="true" /></a>
+                        </li>
+                        <li class="nav-item dropdown position-relative text-center" data-tour="methods">
                             <button class="form-control-sm btn-outline-secondary dropdown-toggle" type="button" @click="toggleSubmenu = !toggleSubmenu" accesskey="m">{{ $gettext('Methods') }}</button>
                             <ul class="dropdown-menu show" v-if="toggleSubmenu">
                                 <li><button class="dropdown-item" type="button" @click="editPaste(null, 'namelist', 1)">{{ $gettext('Paste') }}</button></li>
@@ -83,7 +85,7 @@
 
     <div class="container-fluid row mx-auto" :style="{ 'font-size': fontSizeR + 'em' }">
         <div class="col-sm-3"></div>
-        <div class="text-nowrap text-center col-sm-6" v-show="showTitle">
+        <div class="text-nowrap text-center col-sm-6" v-show="showTitle" data-tour="class-title">
             <input
                 ref="tabletitle"
                 v-model="titleInput"
@@ -107,7 +109,7 @@
     </div>
 
     <div id="print-area" class="container-fluid row mx-auto">
-        <div class="col-lg-2 col-md-2 col-sm-2 pt-1 table-responsive overflow-x-hidden resize-y" v-show="showList">
+        <div class="col-lg-2 col-md-2 col-sm-2 pt-1 table-responsive overflow-x-hidden resize-y" v-show="showList" data-tour="namelist">
             <!-- left area -->
             <table class="table table-bordered table-striped small namelist">
                 <thead>
@@ -135,7 +137,7 @@
             </table>
         </div>
 
-        <div class="bg-white seats px-0" :class="{ 'col-lg-8 col-md-7 col-sm-7': showList && (showLeader || showNote), 'col-lg-10 col-md-10 col-sm-10': showList && !(showLeader || showNote), 'col-lg-10 col-md-9 col-sm-9': !showList && (showLeader || showNote), 'col-lg-12 col-md-12 col-sm-12': !showList && !(showLeader || showNote), 'pos-container': deskPos }" :style="{ 'font-size': fontSizeC + 'em' }" v-show="showSeats">
+        <div class="bg-white seats px-0" :class="{ 'col-lg-8 col-md-7 col-sm-7': showList && (showLeader || showNote), 'col-lg-10 col-md-10 col-sm-10': showList && !(showLeader || showNote), 'col-lg-10 col-md-9 col-sm-9': !showList && (showLeader || showNote), 'col-lg-12 col-md-12 col-sm-12': !showList && !(showLeader || showNote), 'pos-container': deskPos }" :style="{ 'font-size': fontSizeC + 'em' }" v-show="showSeats" data-tour="seats">
             <!-- center area -->
             <div class="row g-1" v-for="y in totalY" :key="'row' + y + 'x' + totalX">
                 <div class="col py-1" v-for="x in totalX" :key="'seat' + y + '-' + x">
@@ -206,7 +208,33 @@
         <qrcode-vue class="responsive-qr" render-as="svg" :value="shareText" :size="400" level="H"></qrcode-vue>
     </div>
 
+    <div v-if="tourActive" class="tour-layer d-print-none" role="dialog" aria-modal="true" @click.self="endTour">
+        <div v-if="!tourHasTarget" class="tour-backdrop" @click="endTour"></div>
+        <div v-if="tourHasTarget" class="tour-spotlight" :style="tourSpotlightStyle"></div>
+        <div class="tour-popover card shadow-lg border-0" :style="tourTooltipStyle">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <h6 class="card-title mb-0 fw-bold text-primary">{{ $gettext(currentTourStep.title) }}</h6>
+                    <button type="button" class="btn-close tour-close" :aria-label="$gettext('Skip')" @click="endTour"></button>
+                </div>
+                <p class="card-text small text-body-secondary mb-3">{{ $gettext(currentTourStep.body) }}</p>
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <span class="small text-muted">{{ tourStepIndex + 1 }} / {{ tourSteps.length }}</span>
+                    <div class="d-flex gap-1">
+                        <button type="button" class="btn btn-sm btn-link text-secondary text-decoration-none px-2" @click="endTour">{{ $gettext('Skip') }}</button>
+                        <button v-if="tourStepIndex > 0" type="button" class="btn btn-sm btn-outline-secondary" @click="prevTourStep">{{ $gettext('Previous') }}</button>
+                        <button type="button" class="btn btn-sm btn-primary" @click="nextTourStep">
+                            {{ tourStepIndex < tourSteps.length - 1 ? $gettext('Next') : $gettext('Finish') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <footer class="d-print-none d-flex flex-wrap justify-content-end align-items-center gap-2 px-2 py-1 small text-secondary">
+        <button type="button" class="btn btn-link btn-sm p-0 link-secondary text-decoration-none" @click="startTour">{{ $gettext('Guide') }}</button>
+        <span aria-hidden="true">&middot;</span>
         <a href="./terms.html" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none">{{ $gettext('Terms of Service') }}</a>
         <span aria-hidden="true">&middot;</span>
         <a href="./privacy.html" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none">{{ $gettext('Privacy Policy') }}</a>
@@ -1563,6 +1591,157 @@ export default {
         };
         let printMediaQuery = null;
 
+        const TOUR_STORAGE_KEY = 'tourCompleted';
+        const tourSteps = [
+            {
+                selector: null,
+                title: 'Welcome to TY Seating Chart',
+                body: 'Arrange classroom seats right in your browser. All data stays locally on your device and works offline.'
+            },
+            {
+                selector: '[data-tour="grid-size"]',
+                inNavbar: true,
+                title: 'Set Columns & Rows',
+                body: 'Adjust the number of columns and rows here to match your classroom layout.'
+            },
+            {
+                selector: '[data-tour="class-title"]',
+                title: 'Manage Multiple Classes',
+                body: 'Click the title to switch classes, rename the current class, or enter a new name to create a new class.'
+            },
+            {
+                selector: '[data-tour="namelist"]',
+                title: 'Edit & Drag Student Roster',
+                body: 'Click any name or number cell to type or paste a student list, then drag students directly onto seats.'
+            },
+            {
+                selector: '[data-tour="seats"]',
+                title: 'Swap Seats & Color Mark',
+                body: 'Drag seats to swap positions, or pick a color from the palette above and click seats to highlight them.'
+            },
+            {
+                selector: '[data-tour="methods"]',
+                inNavbar: true,
+                title: 'Randomize, Backup & Share',
+                body: 'Open Methods to randomize seats, export/import JSON backups, print, or generate a share link and QR code.'
+            }
+        ];
+        const tourActive = ref(false);
+        const tourStepIndex = ref(0);
+        const tourHasTarget = ref(false);
+        const tourSpotlightStyle = ref({});
+        const tourTooltipStyle = ref({});
+        const currentTourStep = computed(() => tourSteps[tourStepIndex.value] || tourSteps[0]);
+
+        const updateTourPosition = () => {
+            if (!tourActive.value) return;
+            const step = currentTourStep.value;
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const cardW = Math.min(340, vw - 24);
+            const el = step.selector ? document.querySelector(step.selector) : null;
+            const rect = el ? el.getBoundingClientRect() : null;
+
+            if (rect && rect.width > 0 && rect.height > 0) {
+                tourHasTarget.value = true;
+                const pad = 6;
+                const spotTop = Math.max(4, rect.top - pad);
+                const spotLeft = Math.max(4, rect.left - pad);
+                const spotW = Math.min(vw - spotLeft - 4, rect.width + pad * 2);
+                const spotH = Math.min(vh - spotTop - 4, rect.height + pad * 2);
+                tourSpotlightStyle.value = {
+                    top: `${spotTop}px`,
+                    left: `${spotLeft}px`,
+                    width: `${spotW}px`,
+                    height: `${spotH}px`
+                };
+
+                const estH = 195;
+                let top = rect.bottom + 14;
+                if (top + estH > vh - 12) {
+                    top = rect.top - estH - 14;
+                }
+                if (top < 12) {
+                    top = Math.max(12, Math.min(vh - estH - 12, (vh - estH) / 2));
+                }
+                const left = Math.max(12, Math.min(vw - cardW - 12, rect.left + rect.width / 2 - cardW / 2));
+                tourTooltipStyle.value = {
+                    top: `${top}px`,
+                    left: `${left}px`,
+                    width: `${cardW}px`
+                };
+            } else {
+                tourHasTarget.value = false;
+                tourSpotlightStyle.value = {};
+                tourTooltipStyle.value = {
+                    top: '50%',
+                    left: '50%',
+                    width: `${cardW}px`,
+                    transform: 'translate(-50%, -50%)'
+                };
+            }
+        };
+
+        const goToTourStep = async (index) => {
+            tourStepIndex.value = index;
+            const step = tourSteps[index];
+            if (step?.inNavbar && !refs.toggleNavbar.value && window.innerWidth < 992) {
+                refs.toggleNavbar.value = true;
+            }
+            await nextTick();
+            if (step?.selector) {
+                const el = document.querySelector(step.selector);
+                if (el && typeof el.scrollIntoView === 'function') {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                }
+            }
+            updateTourPosition();
+            setTimeout(updateTourPosition, 260);
+        };
+
+        const handleTourKeydown = (event) => {
+            if (!tourActive.value) return;
+            if (event.key === 'Escape') {
+                endTour();
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                nextTourStep();
+            } else if (event.key === 'ArrowLeft' && tourStepIndex.value > 0) {
+                event.preventDefault();
+                prevTourStep();
+            }
+        };
+
+        const startTour = () => {
+            tourActive.value = true;
+            window.addEventListener('resize', updateTourPosition);
+            window.addEventListener('scroll', updateTourPosition, true);
+            window.addEventListener('keydown', handleTourKeydown);
+            goToTourStep(0);
+        };
+
+        const endTour = () => {
+            tourActive.value = false;
+            localStorage.setItem(TOUR_STORAGE_KEY, '1');
+            window.removeEventListener('resize', updateTourPosition);
+            window.removeEventListener('scroll', updateTourPosition, true);
+            window.removeEventListener('keydown', handleTourKeydown);
+        };
+
+        const nextTourStep = () => {
+            if (tourStepIndex.value < tourSteps.length - 1) {
+                goToTourStep(tourStepIndex.value + 1);
+            } else {
+                endTour();
+            }
+        };
+
+        const prevTourStep = () => {
+            if (tourStepIndex.value > 0) {
+                goToTourStep(tourStepIndex.value - 1);
+            }
+        };
+
         onMounted(async () => {
             await migrateLegacyStorage();
             await loadData();
@@ -1572,6 +1751,10 @@ export default {
             }
 
             await applyLoadedData();
+
+            if (!dkeys && !localStorage.getItem(TOUR_STORAGE_KEY)) {
+                startTour();
+            }
 
             if ('speechSynthesis' in globalThis) {
                 speechSynthesis.speak(new SpeechSynthesisUtterance(''));
@@ -1594,6 +1777,9 @@ export default {
             globalThis.removeEventListener('paste', handleGlobalPaste);
             window.removeEventListener('beforeprint', handleBeforePrint);
             window.removeEventListener('afterprint', resetPrintLayout);
+            window.removeEventListener('resize', updateTourPosition);
+            window.removeEventListener('scroll', updateTourPosition, true);
+            window.removeEventListener('keydown', handleTourKeydown);
             if (printMediaQuery) {
                 printMediaQuery.removeEventListener('change', handlePrintMediaChange);
             }
@@ -1642,7 +1828,18 @@ export default {
             startHideOptionMenu,
             keepMenuOptionOpen,
             appVersion,
-            currentYear: new Date().getFullYear()
+            currentYear: new Date().getFullYear(),
+            tourActive,
+            tourStepIndex,
+            tourSteps,
+            tourHasTarget,
+            tourSpotlightStyle,
+            tourTooltipStyle,
+            currentTourStep,
+            startTour,
+            endTour,
+            nextTourStep,
+            prevTourStep
         };
     }
 };
