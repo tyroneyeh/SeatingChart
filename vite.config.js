@@ -5,8 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { chromeAiCommitPlugin } from './scripts/dev-commit-helper.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, 'dist');
 
 function extractInlineHashes(html, tagName) {
   const regex = new RegExp(`<${tagName}\\b([^>]*)>([\\s\\S]*?)<\\/${tagName}>`, 'gi');
@@ -124,8 +126,10 @@ function observatoryHeadersPlugin() {
       });
     },
     closeBundle() {
-      const builtHtmlPath = path.join(__dirname, 'index.html');
+      const builtHtmlPath = path.join(distDir, 'index.html');
+      const targetHtmlPath = path.join(__dirname, 'index.html');
       if (!fs.existsSync(builtHtmlPath)) return;
+      fs.copyFileSync(builtHtmlPath, targetHtmlPath);
       const { scriptHashes, styleHashes } = collectAllInlineHashes(__dirname);
       const headers = buildSecurityHeaders(scriptHashes, styleHashes);
       fs.writeFileSync(path.join(__dirname, '_headers'), formatCloudflareHeaders(headers), 'utf8');
@@ -147,9 +151,9 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(getAppVersion())
   },
-  plugins: [vue(), viteSingleFile(), observatoryHeadersPlugin()],
+  plugins: [vue(), viteSingleFile(), observatoryHeadersPlugin(), chromeAiCommitPlugin(__dirname)],
   build: {
-    outDir: '..',
-    emptyOutDir: false
+    outDir: distDir,
+    emptyOutDir: true
   }
 });
