@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-title-zh="服務條款 - TY座位表" data-title-en="Terms of Service - TY Seating Chart">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>服務條款 - TY座位表 | Terms of Service - TY Seating Chart</title>
+  <link rel="icon" href="/favicon.ico" />
+  <meta name="description" content="TY座位表（TY Seating Chart）服務條款 / Terms of Service" />
+  <link rel="canonical" href="https://ty-seatingchart.pages.dev/terms.html" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #212529;
+      --muted: #6c757d;
+      --border: #dee2e6;
+      --accent: #0d6efd;
+      --accent-hover: #0b5ed7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1rem 3rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.75;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem 2.25rem;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+    .lang-btn {
+      display: none;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.9rem;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    html[data-lang] .lang-btn { display: inline-block; }
+    html[data-lang="zh"] .lang-en { display: none; }
+    html[data-lang="en"] .lang-zh { display: none; }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.85rem;
+      line-height: 1.3;
+    }
+    .meta {
+      margin: 0 0 1.75rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    h2 {
+      margin: 1.75rem 0 0.6rem;
+      font-size: 1.2rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    p, li {
+      margin: 0.5rem 0;
+    }
+    ul {
+      padding-left: 1.4rem;
+      margin: 0.5rem 0 0.75rem;
+    }
+    .footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    @media (max-width: 600px) {
+      body { padding: 1rem 0.75rem 2rem; }
+      .container { padding: 1.25rem 1.25rem; }
+      h1 { font-size: 1.5rem; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .container { border: none; box-shadow: none; padding: 0; }
+      .topbar, .lang-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav class="topbar" aria-label="Navigation">
+      <div class="nav-links">
+        <a href="./" class="lang-zh">← 返回 TY座位表</a>
+        <a href="./" class="lang-en">← Back to TY Seating Chart</a>
+        <span>|</span>
+        <a href="./privacy.html" class="lang-zh">隱私權政策</a>
+        <a href="./privacy.html" class="lang-en">Privacy Policy</a>
+      </div>
+      <button type="button" id="lang-toggle" class="lang-btn">English</button>
+    </nav>
+
+    <article class="lang-zh" lang="zh-Hant-TW">
+      <h1>服務條款</h1>
+      <p class="meta">最後更新日期：2026 年 12 月 6 日 ｜ 適用服務：TY座位表（https://ty-seatingchart.pages.dev）</p>
+
+      <p>歡迎使用「TY座位表」（TY Seating Chart，以下簡稱「本服務」）。當您造訪或使用本服務時，即表示您已閱讀、瞭解並同意遵守本服務條款。若您不同意本條款之任何內容，請停止使用本服務。</p>
+
+      <h2>一、服務說明</h2>
+      <p>本服務為免費且開放原始碼之純前端線上教室座位表工具，提供教師、班級幹部與一般使用者進行多班級管理、座位排列、隨機換座位、名單匯入與備份、抽籤、列印及連結分享等功能。本服務無後端伺服器，所有輸入資料皆於您的瀏覽器本機端處理。</p>
+
+      <h2>二、開源授權與智慧財產權</h2>
+      <ul>
+        <li>本服務之程式碼以 <a href="https://github.com/tyroneyeh/SeatingChart/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 授權條款</a> 釋出，著作權歸原作者 Tyrone Yeh 所有。</li>
+        <li>本服務提供選用之第三方注音與拼音字型，其智慧財產權與授權條件歸各字型原作者所有。</li>
+        <li>您於本服務中輸入之班級名單、備註與照片等內容，其權利仍歸您或原權利人所有。</li>
+      </ul>
+
+      <h2>三、使用者責任與合理使用</h2>
+      <ul>
+        <li>若您於本服務中輸入學生姓名、座號、照片或其他個人資料，您應確保已取得必要之授權，並遵守所屬學校規範及相關個人資料保護法規（例如中華民國《個人資料保護法》）。</li>
+        <li>使用「分享連結」或「QR Code」功能時，座位表文字資料（不含照片）將經壓縮並直接內嵌於網址中。任何取得該網址或掃描 QR Code 之人士皆可檢視其中內容，請謹慎管理分享範圍，避免於公開場合洩漏敏感個資。</li>
+        <li>若您於公用電腦或共用裝置上使用本服務，建議於使用完畢後執行「清除資料」與「清除照片」，或清除瀏覽器網站資料。</li>
+        <li>您同意不對本服務之代管平台或相關資源進行惡意攻擊、過度請求或其他影響服務正常運作之行為。</li>
+      </ul>
+
+      <h2>四、本機資料保存與備份責任</h2>
+      <p>本服務仰賴瀏覽器本機儲存空間（Local Storage 與 IndexedDB）保存您的資料。因清除瀏覽器快取、使用無痕／私密瀏覽模式、更換裝置、瀏覽器更新或空間限制等因素，本機資料可能遺失。請您定期使用本服務提供之「下載」功能匯出 JSON 備份檔案，本服務不對任何資料遺失負賠償責任。</p>
+
+      <h2>五、免責聲明與責任限制</h2>
+      <p>本服務係依「現況」（AS IS）免費提供，不附帶任何明示或默示之擔保（包括但不限於適售性、特定目的之適用性、持續不中斷或無錯誤之擔保）。於法律允許之最大範圍內，開發者對於因使用或無法使用本服務所生之任何直接、間接、附帶或衍生性損害（包含資料遺失、教學或行政作業延誤等），均不負任何賠償責任。</p>
+
+      <h2>六、第三方服務與外部連結</h2>
+      <p>本服務可能包含指向外部網站（如 GitHub）之連結，或載入第三方靜態資源（如字型 CDN、狀態徽章與流量統計服務）。該等第三方服務之可用性與內容不受本服務控制，其相關條款與隱私權政策請參閱各第三方網站說明。</p>
+
+      <h2>七、服務變更與條款修訂</h2>
+      <p>開發者保留隨時修改、暫停或終止本服務部分或全部功能之權利，亦得視需要修訂本服務條款。修訂後之條款將公布於本頁面並更新上方日期，您於修訂後繼續使用本服務，即視為同意接受修訂後之條款。</p>
+
+      <h2>八、準據法與聯絡方式</h2>
+      <p>本服務條款之解釋與適用，均以中華民國（臺灣）法律為準據法。若您對本服務或本條款有任何疑問、建議或回饋，歡迎透過 <a href="https://github.com/tyroneyeh/SeatingChart/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 與我們聯繫。</p>
+    </article>
+
+    <article class="lang-en" lang="en">
+      <h1>Terms of Service</h1>
+      <p class="meta">Last Updated: December 6, 2026 | Service: TY Seating Chart (https://ty-seatingchart.pages.dev)</p>
+
+      <p>Welcome to TY Seating Chart ("the Service"). By accessing or using the Service, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service. If you do not agree to any part of these terms, please discontinue use of the Service.</p>
+
+      <h2>1. Description of Service</h2>
+      <p>The Service is a free, open-source, pure front-end online classroom seating chart tool designed for teachers, class leaders, and general users. It provides multi-class management, seating arrangement, random seat assignment, roster import/export, random draw, printing, and link sharing. The Service operates without a backend server; all user-entered data is processed locally in your browser.</p>
+
+      <h2>2. Open-Source License &amp; Intellectual Property</h2>
+      <ul>
+        <li>The source code of the Service is released under the <a href="https://github.com/tyroneyeh/SeatingChart/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>, Copyright © 2026 Tyrone Yeh.</li>
+        <li>Optional third-party Zhuyin and Pinyin fonts available in the Service remain the intellectual property of their respective authors and are subject to their respective open-source licenses.</li>
+        <li>You retain all rights to any class rosters, notes, photos, or other content you enter into the Service.</li>
+      </ul>
+
+      <h2>3. User Responsibilities &amp; Acceptable Use</h2>
+      <ul>
+        <li>If you enter student names, seat numbers, photos, or other personal data into the Service, you are solely responsible for complying with applicable school policies and data protection laws (such as Taiwan's Personal Data Protection Act, GDPR, or FERPA).</li>
+        <li>When using the "Share" link or QR Code feature, your seating chart text data (excluding photos) is compressed and embedded directly into the URL. Anyone who receives the link or scans the QR code can view that embedded data. Please share links responsibly and avoid exposing sensitive personal information publicly.</li>
+        <li>If you use the Service on a shared or public computer, you are advised to use the "Clear" and "Clear Photos" options or clear your browser's site data after finishing.</li>
+        <li>You agree not to abuse, disrupt, or attempt to interfere with the hosting infrastructure or normal operation of the Service.</li>
+      </ul>
+
+      <h2>4. Local Storage &amp; Backup Responsibility</h2>
+      <p>The Service relies on your browser's local storage mechanisms (Local Storage and IndexedDB) to retain your data. Locally stored data may be lost due to clearing browser cache, using private/incognito mode, switching devices, browser updates, or storage limits. You are encouraged to regularly export JSON backups using the "Download" feature. The Service is not responsible for any loss of data.</p>
+
+      <h2>5. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>The Service is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, whether express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, non-infringement, or uninterrupted availability. To the maximum extent permitted by law, the developer shall not be liable for any direct, indirect, incidental, special, or consequential damages arising from your use of or inability to use the Service.</p>
+
+      <h2>6. Third-Party Services &amp; Links</h2>
+      <p>The Service may contain links to external websites (such as GitHub) and load third-party static assets (such as font CDNs, status badges, and privacy-focused analytics). We do not control and are not responsible for the availability, content, or policies of third-party services.</p>
+
+      <h2>7. Modifications to the Service &amp; Terms</h2>
+      <p>The developer reserves the right to modify, suspend, or discontinue any part of the Service, as well as to update these Terms of Service at any time. Updated terms will be posted on this page with a revised date. Continued use of the Service after changes take effect constitutes acceptance of the updated terms.</p>
+
+      <h2>8. Governing Law &amp; Contact</h2>
+      <p>These Terms of Service are governed by the laws of the Republic of China (Taiwan). If you have any questions, suggestions, or feedback regarding the Service or these Terms, please contact us via <a href="https://github.com/tyroneyeh/SeatingChart/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
+    </article>
+
+    <footer class="footer">
+      <span>&copy; 2026 TY Seating Chart (Tyrone Yeh)</span>
+      <span>
+        <a href="./privacy.html" class="lang-zh">隱私權政策</a>
+        <a href="./privacy.html" class="lang-en">Privacy Policy</a>
+        &middot;
+        <a href="https://github.com/tyroneyeh/SeatingChart/" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </span>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var btn = document.getElementById('lang-toggle');
+      var params = new URLSearchParams(window.location.search);
+      var paramLang = params.get('lang');
+      var lang = paramLang === 'zh' || paramLang === 'en'
+        ? paramLang
+        : ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+
+      function applyLang(nextLang) {
+        lang = nextLang;
+        html.dataset.lang = lang;
+        html.lang = lang === 'zh' ? 'zh-Hant-TW' : 'en';
+        var titleAttr = lang === 'zh' ? html.dataset.titleZh : html.dataset.titleEn;
+        if (titleAttr) document.title = titleAttr;
+        if (btn) btn.textContent = lang === 'zh' ? 'English' : '繁體中文';
+      }
+
+      applyLang(lang);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          applyLang(lang === 'zh' ? 'en' : 'zh');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

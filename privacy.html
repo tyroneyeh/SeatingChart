@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-title-zh="隱私權政策 - TY座位表" data-title-en="Privacy Policy - TY Seating Chart">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隱私權政策 - TY座位表 | Privacy Policy - TY Seating Chart</title>
+  <link rel="icon" href="/favicon.ico" />
+  <meta name="description" content="TY座位表（TY Seating Chart）隱私權政策 / Privacy Policy" />
+  <link rel="canonical" href="https://ty-seatingchart.pages.dev/privacy.html" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #212529;
+      --muted: #6c757d;
+      --border: #dee2e6;
+      --accent: #0d6efd;
+      --accent-hover: #0b5ed7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1rem 3rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.75;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem 2.25rem;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+    .lang-btn {
+      display: none;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.9rem;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    html[data-lang] .lang-btn { display: inline-block; }
+    html[data-lang="zh"] .lang-en { display: none; }
+    html[data-lang="en"] .lang-zh { display: none; }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.85rem;
+      line-height: 1.3;
+    }
+    .meta {
+      margin: 0 0 1.75rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    h2 {
+      margin: 1.75rem 0 0.6rem;
+      font-size: 1.2rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    p, li {
+      margin: 0.5rem 0;
+    }
+    ul {
+      padding-left: 1.4rem;
+      margin: 0.5rem 0 0.75rem;
+    }
+    .footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    @media (max-width: 600px) {
+      body { padding: 1rem 0.75rem 2rem; }
+      .container { padding: 1.25rem 1.25rem; }
+      h1 { font-size: 1.5rem; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .container { border: none; box-shadow: none; padding: 0; }
+      .topbar, .lang-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav class="topbar" aria-label="Navigation">
+      <div class="nav-links">
+        <a href="./" class="lang-zh">← 返回 TY座位表</a>
+        <a href="./" class="lang-en">← Back to TY Seating Chart</a>
+        <span>|</span>
+        <a href="./terms.html" class="lang-zh">服務條款</a>
+        <a href="./terms.html" class="lang-en">Terms of Service</a>
+      </div>
+      <button type="button" id="lang-toggle" class="lang-btn">English</button>
+    </nav>
+
+    <article class="lang-zh" lang="zh-Hant-TW">
+      <h1>隱私權政策</h1>
+      <p class="meta">最後更新日期：2026 年 12 月 6 日 ｜ 適用服務：TY座位表（https://ty-seatingchart.pages.dev）</p>
+
+      <p>「TY座位表」（TY Seating Chart，以下簡稱「本服務」）非常重視您的隱私權。本服務採用純前端架構且無後端資料庫，您在頁面中輸入的班級名單、座位表與照片等資料皆僅存放於您的裝置瀏覽器中，不會上傳至我們的伺服器。本政策說明本服務如何處理本機儲存資料及使用第三方資源。</p>
+
+      <h2>一、本機端資料處理與儲存</h2>
+      <p>本服務不需要註冊帳號或登入即可使用，您所輸入的所有資料均僅儲存在您本機的瀏覽器中：</p>
+      <ul>
+        <li><strong>Local Storage（本機儲存空間）</strong>：用於儲存班級清單、目前班級、座位表配置、學生姓名與座號、導師與幹部名單、備註內容，以及介面偏好設定（如字型選擇、工具列狀態、照片顯示開關）。</li>
+        <li><strong>IndexedDB（索引式資料庫）</strong>：用於於您的瀏覽器本機儲存您所匯入之學生照片，照片不會傳輸至任何外部伺服器。</li>
+        <li><strong>Cookie</strong>：本服務僅使用單一功能性 Cookie（<code>hideTips</code>），用以記住您是否已關閉操作提示訊息；本服務不設置任何廣告或跨站追蹤 Cookie。</li>
+        <li><strong>Service Worker 離線快取</strong>：用於快取網站靜態檔案，讓您於離線或網路不穩時仍能正常開啟本服務。</li>
+      </ul>
+
+      <h2>二、分享連結、QR Code 與語音功能</h2>
+      <ul>
+        <li><strong>分享連結與 QR Code</strong>：當您主動點選「分享」功能時，本服務會將目前的座位表資料（不含學生照片）壓縮並編碼於網址之中。該資料不會儲存在我們的伺服器，但任何取得此連結或掃描 QR Code 的人皆可還原並檢視其中的座位表內容，請謹慎決定分享對象。</li>
+        <li><strong>文字轉語音（語音朗讀）</strong>：使用瀏覽器內建之 Web Speech API，語音合成由您的瀏覽器或作業系統處理。</li>
+      </ul>
+
+      <h2>三、第三方服務與外部資源</h2>
+      <p>為提供網站代管、基本效能分析與字型載入功能，本服務會與下列第三方服務連線。當您的瀏覽器向這些服務發出請求時，對方可能會收到標準網路連線資訊（如 IP 位址與瀏覽器資訊），並依其各自之隱私權政策處理：</p>
+      <ul>
+        <li><strong>Cloudflare Pages 與 Cloudflare Web Analytics</strong>：本服務託管於 Cloudflare Pages，並使用 Cloudflare Web Analytics 進行無 Cookie、以隱私為優先之彙總流量與載入效能統計，不會追蹤個別使用者身分。</li>
+        <li><strong>jsDelivr CDN 與 GitHack</strong>：當您主動選擇注音、拼音等客製化字型時，瀏覽器將從外部 CDN 載入字型檔；頁尾亦載入 jsDelivr CDN 統計徽章。</li>
+        <li><strong>Shields.io</strong>：用於顯示本專案之版本徽章圖片（已設定 <code>referrerpolicy="no-referrer"</code> 以減少參照來源揭露）。</li>
+      </ul>
+
+      <h2>四、資料控制與刪除方式</h2>
+      <p>由於所有座位表與照片資料皆保存於您的本機裝置，您隨時擁有完全的控制權：</p>
+      <ul>
+        <li>您可直接透過本服務工具列中的「清除資料」或「清除照片」功能刪除班級資料與照片。</li>
+        <li>您亦可透過瀏覽器的「清除瀏覽資料」或網站設定，完整刪除本網站之 Local Storage、IndexedDB、Cookie 與離線快取。</li>
+      </ul>
+
+      <h2>五、學生與未成年人資料保護</h2>
+      <p>本服務不主動向任何使用者（包含兒童與未成年人）蒐集個人資料。若教師或管理人員於本服務中輸入學生個人資料或照片，請確保遵守所屬教育機構規定及適用之個人資料保護法規，並妥善保管裝置、匯出之 JSON 備份檔及分享連結。</p>
+
+      <h2>六、隱私權政策之修訂</h2>
+      <p>我們可能會因應功能調整或法規變更而更新本隱私權政策。更新後之內容將公布於本頁面並標示最新更新日期，建議您定期檢視。</p>
+
+      <h2>七、聯絡方式</h2>
+      <p>若您對本隱私權政策或本服務之資料處理方式有任何疑問，歡迎透過 <a href="https://github.com/tyroneyeh/SeatingChart/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 與開發者聯繫。</p>
+    </article>
+
+    <article class="lang-en" lang="en">
+      <h1>Privacy Policy</h1>
+      <p class="meta">Last Updated: December 6, 2026 | Service: TY Seating Chart (https://ty-seatingchart.pages.dev)</p>
+
+      <p>TY Seating Chart ("the Service") respects your privacy. Built as a pure front-end application with no backend database, all class rosters, seating charts, notes, and photos you enter are stored exclusively in your browser on your own device and are never uploaded to our servers. This Privacy Policy explains how local browser storage and third-party resources are used.</p>
+
+      <h2>1. Local Data Processing &amp; Storage</h2>
+      <p>No account registration or login is required to use the Service. All data you create stays locally in your browser:</p>
+      <ul>
+        <li><strong>Local Storage</strong>: Stores your class list, active class, seating chart layout, student names and numbers, teacher and class leader roles, notes, and UI preferences (such as selected font, toolbar state, and photo display toggle).</li>
+        <li><strong>IndexedDB</strong>: Stores any student photos you import locally inside your browser. Photos are never transmitted to any external server.</li>
+        <li><strong>Cookies</strong>: The Service sets only one functional cookie (<code>hideTips</code>) to remember whether you have dismissed the usage tip banner. No advertising or cross-site tracking cookies are used.</li>
+        <li><strong>Service Worker Cache</strong>: Caches static application files locally so the Service can work offline.</li>
+      </ul>
+
+      <h2>2. Share Links, QR Codes &amp; Speech</h2>
+      <ul>
+        <li><strong>Share Links &amp; QR Codes</strong>: When you click "Share", the seating chart text data (excluding photos) is compressed and encoded directly into the generated URL. This data is not stored on our servers, but anyone who has the link or scans the QR code can decode and view its contents. Please share links only with intended recipients.</li>
+        <li><strong>Text-to-Speech (Voice)</strong>: Uses your browser's built-in Web Speech API, handled locally by your browser or operating system.</li>
+      </ul>
+
+      <h2>3. Third-Party Services &amp; External Assets</h2>
+      <p>To host the site, measure basic aggregated traffic, and load optional assets, your browser may connect to the following third-party services, which receive standard HTTP request information (such as IP address and User-Agent) under their respective privacy policies:</p>
+      <ul>
+        <li><strong>Cloudflare Pages &amp; Cloudflare Web Analytics</strong>: The Service is hosted on Cloudflare Pages and uses privacy-first, cookie-less Cloudflare Web Analytics to collect aggregated page view and performance metrics without tracking individual users.</li>
+        <li><strong>jsDelivr CDN &amp; GitHack</strong>: Used to fetch optional custom fonts (Zhuyin/Pinyin) only when selected by the user, and to display the jsDelivr CDN badge.</li>
+        <li><strong>Shields.io</strong>: Used to display the repository version badge image (configured with <code>referrerpolicy="no-referrer"</code> to minimize referrer disclosure).</li>
+      </ul>
+
+      <h2>4. Your Control &amp; Data Deletion</h2>
+      <p>Because all seating chart data and photos reside locally on your device, you maintain full control at all times:</p>
+      <ul>
+        <li>Use the "Clear" or "Clear Photos" buttons in the toolbar to delete stored class data or photos.</li>
+        <li>Clear site data, cookies, Local Storage, IndexedDB, and caches at any time through your browser settings.</li>
+      </ul>
+
+      <h2>5. Student &amp; Children's Privacy</h2>
+      <p>The Service does not collect personal information from any users, including children. Teachers and administrators who enter student names or photos are responsible for complying with their school policies and applicable privacy laws, and for safeguarding their device, exported JSON backups, and shared links.</p>
+
+      <h2>6. Changes to This Privacy Policy</h2>
+      <p>We may update this Privacy Policy from time to time to reflect changes in features or legal requirements. Any updates will be posted on this page with an updated effective date.</p>
+
+      <h2>7. Contact</h2>
+      <p>If you have any questions about this Privacy Policy or how the Service handles data, please reach out via <a href="https://github.com/tyroneyeh/SeatingChart/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
+    </article>
+
+    <footer class="footer">
+      <span>&copy; 2026 TY Seating Chart (Tyrone Yeh)</span>
+      <span>
+        <a href="./terms.html" class="lang-zh">服務條款</a>
+        <a href="./terms.html" class="lang-en">Terms of Service</a>
+        &middot;
+        <a href="https://github.com/tyroneyeh/SeatingChart/" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </span>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var btn = document.getElementById('lang-toggle');
+      var params = new URLSearchParams(window.location.search);
+      var paramLang = params.get('lang');
+      var lang = paramLang === 'zh' || paramLang === 'en'
+        ? paramLang
+        : ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+
+      function applyLang(nextLang) {
+        lang = nextLang;
+        html.dataset.lang = lang;
+        html.lang = lang === 'zh' ? 'zh-Hant-TW' : 'en';
+        var titleAttr = lang === 'zh' ? html.dataset.titleZh : html.dataset.titleEn;
+        if (titleAttr) document.title = titleAttr;
+        if (btn) btn.textContent = lang === 'zh' ? 'English' : '繁體中文';
+      }
+
+      applyLang(lang);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          applyLang(lang === 'zh' ? 'en' : 'zh');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

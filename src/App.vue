@@ -207,7 +207,9 @@
         <qrcode-vue class="responsive-qr" render-as="svg" :value="shareText" :size="400" level="H"></qrcode-vue>
     </div>
 
-    <footer class="d-print-none text-end">
+    <footer class="d-print-none text-end small">
+        <a href="./terms.html" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none me-2">{{ $gettext('Terms of Service') }}</a>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none me-2">{{ $gettext('Privacy Policy') }}</a>
         <a href="https://github.com/tyroneyeh/SeatingChart/" target="_blank" rel="noopener noreferrer">
             <img :src="'https://img.shields.io/github/package-json/v/tyroneyeh/SeatingChart?label=' + '&copy;' + new Date().getFullYear() + ' ' + $gettext('TY Seating Chart')" alt="Version" referrerpolicy="no-referrer" />
             <img src="https://data.jsdelivr.com/v1/package/gh/tyroneyeh/SeatingChart/badge?style=rounded" alt="JSDelivr CDN" class="jsdelivr-badge" referrerpolicy="no-referrer" />

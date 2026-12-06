@@ -68,11 +68,30 @@ function formatCloudflareHeaders(headers) {
   return lines.join('\n');
 }
 
+function collectAllInlineHashes(rootDir) {
+  const htmlFiles = ['index.html', 'terms.html', 'privacy.html'];
+  const scriptHashes = new Set();
+  const styleHashes = new Set();
+  for (const file of htmlFiles) {
+    const filePath = path.join(rootDir, file);
+    if (!fs.existsSync(filePath)) continue;
+    const html = fs.readFileSync(filePath, 'utf8');
+    for (const h of extractInlineHashes(html, 'script')) scriptHashes.add(h);
+    for (const h of extractInlineHashes(html, 'style')) styleHashes.add(h);
+  }
+  return {
+    scriptHashes: [...scriptHashes],
+    styleHashes: [...styleHashes]
+  };
+}
+
 function observatoryHeadersPlugin() {
   const rootStaticFiles = new Map([
     ['/favicon.ico', 'image/x-icon'],
     ['/seatingchart.png', 'image/png'],
-    ['/sw.js', 'application/javascript; charset=utf-8']
+    ['/sw.js', 'application/javascript; charset=utf-8'],
+    ['/terms.html', 'text/html; charset=utf-8'],
+    ['/privacy.html', 'text/html; charset=utf-8']
   ]);
 
   return {
@@ -95,11 +114,8 @@ function observatoryHeadersPlugin() {
       server.middlewares.use((req, res, next) => {
         const builtHtmlPath = path.join(__dirname, 'index.html');
         if (fs.existsSync(builtHtmlPath)) {
-          const html = fs.readFileSync(builtHtmlPath, 'utf8');
-          const headers = buildSecurityHeaders(
-            extractInlineHashes(html, 'script'),
-            extractInlineHashes(html, 'style')
-          );
+          const { scriptHashes, styleHashes } = collectAllInlineHashes(__dirname);
+          const headers = buildSecurityHeaders(scriptHashes, styleHashes);
           for (const [key, value] of Object.entries(headers)) {
             res.setHeader(key, value);
           }
@@ -110,9 +126,7 @@ function observatoryHeadersPlugin() {
     closeBundle() {
       const builtHtmlPath = path.join(__dirname, 'index.html');
       if (!fs.existsSync(builtHtmlPath)) return;
-      const html = fs.readFileSync(builtHtmlPath, 'utf8');
-      const scriptHashes = extractInlineHashes(html, 'script');
-      const styleHashes = extractInlineHashes(html, 'style');
+      const { scriptHashes, styleHashes } = collectAllInlineHashes(__dirname);
       const headers = buildSecurityHeaders(scriptHashes, styleHashes);
       fs.writeFileSync(path.join(__dirname, '_headers'), formatCloudflareHeaders(headers), 'utf8');
     }
