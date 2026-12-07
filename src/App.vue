@@ -24,6 +24,7 @@
                                 <li><button class="dropdown-item" type="button" @click="triggerUpload">{{ $gettext('Upload') }}</button></li>
                                 <li v-if="storeData"><button class="dropdown-item" type="button" @click="download">{{ $gettext('Download') }}</button></li>
                                 <li><button class="dropdown-item" type="button" @click="randomPos">{{ $gettext('Random') }}</button></li>
+                                <li><button class="dropdown-item" type="button" @click="openGroupModal">{{ $gettext('Group') }}</button></li>
                                 <li><button class="dropdown-item" type="button" @click="print">{{ $gettext('Print') }}</button></li>
                                 <li><button class="dropdown-item" type="button" @click="shareData">{{ $gettext('Share') }}</button></li>
                                 <li><hr class="dropdown-divider" /></li>
@@ -210,6 +211,60 @@
     <div v-if="shareText" @click="shareText = null" class="floating-qrcode card p-0 m-0">
         <span class="close">✕</span>
         <qrcode-vue class="responsive-qr" render-as="svg" :value="shareText" :size="400" level="H"></qrcode-vue>
+    </div>
+
+    <div v-if="showGroupModal" class="tour-layer d-print-none" role="dialog" aria-modal="true" @keydown.esc="closeGroupModal">
+        <div class="tour-backdrop" @click="closeGroupModal"></div>
+        <div class="group-modal-card card shadow-lg border-0">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="card-title mb-0 fw-bold text-primary">{{ $gettext('Group Seating') }}</h6>
+                    <button type="button" class="btn-close tour-close" :aria-label="$gettext('Cancel')" @click="closeGroupModal"></button>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold mb-1">{{ $gettext('Group Size') }}</label>
+                    <div class="d-flex align-items-center gap-1 flex-wrap">
+                        <button
+                            v-for="n in [2, 3, 4, 5, 6]"
+                            :key="n"
+                            type="button"
+                            class="btn btn-sm"
+                            :class="groupSize === n ? 'btn-primary' : 'btn-outline-secondary'"
+                            @click="groupSize = n"
+                        >
+                            {{ n }}
+                        </button>
+                        <input
+                            type="number"
+                            class="form-control form-control-sm w-50px ms-1"
+                            v-model.number="groupSize"
+                            min="2"
+                            max="24"
+                        />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold mb-1">{{ $gettext('Group Mode') }}</label>
+                    <div class="btn-group btn-group-sm w-100" role="group">
+                        <button type="button" class="btn" :class="groupMode === 'block' ? 'btn-primary' : 'btn-outline-secondary'" @click="groupMode = 'block'">{{ $gettext('Block') }}</button>
+                        <button type="button" class="btn" :class="groupMode === 'row' ? 'btn-primary' : 'btn-outline-secondary'" @click="groupMode = 'row'">{{ $gettext('By Row') }}</button>
+                        <button type="button" class="btn" :class="groupMode === 'col' ? 'btn-primary' : 'btn-outline-secondary'" @click="groupMode = 'col'">{{ $gettext('By Column') }}</button>
+                    </div>
+                </div>
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="group-skip-empty" v-model="groupSkipEmpty" />
+                    <label class="form-check-label small" for="group-skip-empty">{{ $gettext('Skip Empty Seats') }}</label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="group-merge-single" v-model="groupMergeSingle" />
+                    <label class="form-check-label small" for="group-merge-single">{{ $gettext('Merge single remainder') }}</label>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @click="closeGroupModal">{{ $gettext('Cancel') }}</button>
+                    <button type="button" class="btn btn-sm btn-primary" @click="applyGrouping">{{ $gettext('Apply') }}</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div v-if="tourActive" class="tour-layer d-print-none" role="dialog" aria-modal="true" @click.self="endTour">
@@ -1766,6 +1821,139 @@ export default {
         };
 
         const hideJsdelivrBadge = ref(false);
+        const showGroupModal = ref(false);
+        const groupSize = ref(4);
+        const groupMode = ref('block');
+        const groupSkipEmpty = ref(true);
+        const groupMergeSingle = ref(true);
+
+        function openGroupModal() {
+            refs.toggleSubmenu.value = false;
+            showGroupModal.value = true;
+        }
+
+        function closeGroupModal() {
+            showGroupModal.value = false;
+        }
+
+        function chooseBlockDimensions(size, cols, rows) {
+            if (size <= 1) return [1, 1];
+            let best = null;
+            for (let bw = 1; bw <= Math.min(size, cols); bw++) {
+                if (size % bw !== 0) continue;
+                const bh = size / bw;
+                if (bh > rows) continue;
+                const fitsDiv = (cols % bw === 0 ? 0 : 1) + (rows % bh === 0 ? 0 : 1);
+                const aspect = Math.abs(bw - bh);
+                const score = fitsDiv * 100 + aspect * 10 + (bw < bh ? 1 : 0);
+                if (!best || score < best.score) {
+                    best = { bw, bh, score };
+                }
+            }
+            if (best) return [best.bw, best.bh];
+            const bw = Math.max(1, Math.min(cols, Math.ceil(Math.sqrt(size))));
+            const bh = Math.max(1, Math.min(rows, Math.ceil(size / bw)));
+            return [bw, bh];
+        }
+
+        function buildGroupColorPalette(groupCount) {
+            const totalPalette = 47;
+            if (groupCount <= 0) return [];
+            const usable = Math.min(groupCount, totalPalette);
+            const evenlySpaced = [];
+            for (let k = 0; k < usable; k++) {
+                evenlySpaced.push(Math.floor((k * totalPalette) / usable) + 1);
+            }
+            const half = Math.ceil(usable / 2);
+            const interleaved = [];
+            for (let g = 0; g < groupCount; g++) {
+                const slot = (((g % 2) * half) + Math.floor(g / 2)) % usable;
+                interleaved.push(evenlySpaced[slot]);
+            }
+            return interleaved;
+        }
+
+        function applyGrouping() {
+            const cols = Math.max(1, Number(storeRefs.totalX.value) || 1);
+            const rows = Math.max(1, Number(storeRefs.totalY.value) || 1);
+            const size = Math.max(2, Math.min(cols * rows, Math.floor(Number(groupSize.value) || 2)));
+            groupSize.value = size;
+
+            const totalSeats = cols * rows;
+            const occupiedSet = new Set();
+            for (let i = 0; i < totalSeats; i++) {
+                if (storeRefs.posdata[i]?.innerText?.trim()) {
+                    occupiedSet.add(i);
+                }
+            }
+            const filterOccupied = groupSkipEmpty.value && occupiedSet.size > 0;
+            const isActive = (idx) => !filterOccupied || occupiedSet.has(idx);
+
+            const orderedIndices = [];
+            if (groupMode.value === 'row') {
+                const snake = cols % size !== 0;
+                for (let y = 1; y <= rows; y++) {
+                    const reverse = snake && y % 2 === 0;
+                    for (let step = 0; step < cols; step++) {
+                        const x = reverse ? cols - step : step + 1;
+                        const idx = indexPos(x, y);
+                        if (isActive(idx)) orderedIndices.push(idx);
+                    }
+                }
+            } else if (groupMode.value === 'col') {
+                const snake = rows % size !== 0;
+                for (let x = 1; x <= cols; x++) {
+                    const reverse = snake && x % 2 === 0;
+                    for (let step = 0; step < rows; step++) {
+                        const y = reverse ? rows - step : step + 1;
+                        const idx = indexPos(x, y);
+                        if (isActive(idx)) orderedIndices.push(idx);
+                    }
+                }
+            } else {
+                const [bw, bh] = chooseBlockDimensions(size, cols, rows);
+                const blockRows = Math.ceil(rows / bh);
+                const blockCols = Math.ceil(cols / bw);
+                for (let br = 0; br < blockRows; br++) {
+                    const reverseBlockRow = br % 2 === 1;
+                    for (let bcStep = 0; bcStep < blockCols; bcStep++) {
+                        const bc = reverseBlockRow ? blockCols - 1 - bcStep : bcStep;
+                        const yStart = br * bh + 1;
+                        const yEnd = Math.min(rows, yStart + bh - 1);
+                        const xStart = bc * bw + 1;
+                        const xEnd = Math.min(cols, xStart + bw - 1);
+                        for (let y = yStart; y <= yEnd; y++) {
+                            for (let x = xStart; x <= xEnd; x++) {
+                                const idx = indexPos(x, y);
+                                if (isActive(idx)) orderedIndices.push(idx);
+                            }
+                        }
+                    }
+                }
+            }
+
+            const groups = [];
+            for (let i = 0; i < orderedIndices.length; i += size) {
+                groups.push(orderedIndices.slice(i, i + size));
+            }
+            if (groupMergeSingle.value && groups.length >= 2 && groups[groups.length - 1].length === 1) {
+                groups[groups.length - 2].push(groups.pop()[0]);
+            }
+
+            const palette = buildGroupColorPalette(groups.length);
+            const nextColors = new Array(totalSeats).fill(0);
+            groups.forEach((members, gIdx) => {
+                const colorVal = palette[gIdx] || 1;
+                members.forEach((seatIdx) => {
+                    nextColors[seatIdx] = colorVal;
+                });
+            });
+
+            storeRefs.colors.value = nextColors;
+            store();
+            showGroupModal.value = false;
+        }
+
         const MAX_HISTORY = 50;
         const historyStack = ref([]);
         const historyIndex = ref(-1);
@@ -1833,6 +2021,12 @@ export default {
         }
 
         function handleHistoryKeydown(event) {
+            if (showGroupModal.value) {
+                if (event.key === 'Escape') {
+                    closeGroupModal();
+                }
+                return;
+            }
             if (tourActive.value) return;
             if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
             const target = event.target;
@@ -1964,7 +2158,15 @@ export default {
             canRedo,
             undo,
             redo,
-            hideJsdelivrBadge
+            hideJsdelivrBadge,
+            showGroupModal,
+            groupSize,
+            groupMode,
+            groupSkipEmpty,
+            groupMergeSingle,
+            openGroupModal,
+            closeGroupModal,
+            applyGrouping
         };
     }
 };

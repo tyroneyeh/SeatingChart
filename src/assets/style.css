@@ -299,3 +299,12 @@
 .tour-close {
     font-size: 0.7rem;
 }
+.group-modal-card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2002;
+    width: min(360px, calc(100vw - 24px));
+    border-radius: 10px;
+}
