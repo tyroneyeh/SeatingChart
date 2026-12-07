@@ -89,28 +89,32 @@ function collectAllInlineHashes(rootDir) {
 
 function observatoryHeadersPlugin() {
   const rootStaticFiles = new Map([
-    ['/favicon.ico', 'image/x-icon'],
-    ['/seatingchart.png', 'image/png'],
-    ['/sw.js', 'application/javascript; charset=utf-8'],
-    ['/terms.html', 'text/html; charset=utf-8'],
-    ['/privacy.html', 'text/html; charset=utf-8']
+    ['/favicon.ico', { file: 'favicon.ico', mime: 'image/x-icon' }],
+    ['/seatingchart.png', { file: 'seatingchart.png', mime: 'image/png' }],
+    ['/sw.js', { file: 'sw.js', mime: 'application/javascript; charset=utf-8' }],
+    ['/terms', { file: 'terms.html', mime: 'text/html; charset=utf-8' }],
+    ['/terms.html', { file: 'terms.html', mime: 'text/html; charset=utf-8' }],
+    ['/privacy', { file: 'privacy.html', mime: 'text/html; charset=utf-8' }],
+    ['/privacy.html', { file: 'privacy.html', mime: 'text/html; charset=utf-8' }]
   ]);
+
+  function serveRootStaticFile(req, res, next) {
+    const urlPath = (req.url || '').split('?')[0];
+    const entry = rootStaticFiles.get(urlPath);
+    if (!entry) return next();
+    const filePath = path.join(__dirname, entry.file);
+    if (fs.existsSync(filePath)) {
+      res.setHeader('Content-Type', entry.mime);
+      fs.createReadStream(filePath).pipe(res);
+      return;
+    }
+    next();
+  }
 
   return {
     name: 'observatory-csp-headers',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const urlPath = (req.url || '').split('?')[0];
-        const mime = rootStaticFiles.get(urlPath);
-        if (!mime) return next();
-        const filePath = path.join(__dirname, urlPath.slice(1));
-        if (fs.existsSync(filePath)) {
-          res.setHeader('Content-Type', mime);
-          fs.createReadStream(filePath).pipe(res);
-          return;
-        }
-        next();
-      });
+      server.middlewares.use(serveRootStaticFile);
     },
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -122,7 +126,7 @@ function observatoryHeadersPlugin() {
             res.setHeader(key, value);
           }
         }
-        next();
+        serveRootStaticFile(req, res, next);
       });
     },
     closeBundle() {

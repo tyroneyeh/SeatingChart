@@ -235,9 +235,9 @@
     <footer class="d-print-none d-flex flex-wrap justify-content-end align-items-center gap-2 px-2 py-1 small text-secondary">
         <button type="button" class="btn btn-link btn-sm p-0 link-secondary text-decoration-none" @click="startTour">{{ $gettext('Guide') }}</button>
         <span aria-hidden="true">&middot;</span>
-        <a href="./terms.html" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none">{{ $gettext('Terms of Service') }}</a>
+        <a href="./terms" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none">{{ $gettext('Terms of Service') }}</a>
         <span aria-hidden="true">&middot;</span>
-        <a href="./privacy.html" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none">{{ $gettext('Privacy Policy') }}</a>
+        <a href="./privacy" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none">{{ $gettext('Privacy Policy') }}</a>
         <span aria-hidden="true">&middot;</span>
         <a href="https://github.com/tyroneyeh/SeatingChart/" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1">
             <span>&copy; {{ currentYear }} {{ $gettext('TY Seating Chart') }}</span>
