@@ -8,7 +8,7 @@
                 </button>
                 <a class="navbar-brand d-inline-flex align-items-center gap-2" href="#" @click.prevent="goHome">
                     <span>🏠 {{ $gettext('TY Seating Chart') }}</span>
-                    <span class="badge rounded-pill text-bg-primary fw-normal app-version-badge">v{{ appVersion }}</span>
+                    <span class="badge text-bg-primary fw-normal app-version-badge">v{{ appVersion }}</span>
                 </a>
                 <div class="collapse navbar-collapse" :class="{ show: toggleNavbar }">
                     <ul class="navbar-nav m-auto">
@@ -34,6 +34,10 @@
                             </ul>
                         </li>
                         <input ref="uploadfile" id="uploadfile" type="file" @change="uploadfileChange($event)" class="visually-hidden" accept="application/json" />
+                        <div class="text-center text-nowrap h-100">
+                            <button class="form-control-sm" type="button" :title="$gettext('Undo') + ' (Ctrl+Z)'" :aria-label="$gettext('Undo')" @click="undo" :disabled="!canUndo">&#8630;</button>
+                            <button class="form-control-sm" type="button" :title="$gettext('Redo') + ' (Ctrl+Y)'" :aria-label="$gettext('Redo')" @click="redo" :disabled="!canRedo">&#8631;</button>
+                        </div>
                         <div class="text-center text-nowrap h-100">
                             <button class="form-control-sm" :title="$gettext('Font size')" @click="adujstFont('-')" :disabled="fontButtonCtl">-</button>
                             <select class="form-control-sm" v-model="fontPos">
@@ -585,6 +589,7 @@ export default {
             await loadData(target);
             setCurrentClassState(target, true);
             await applyLoadedData();
+            resetHistory();
         }
 
         async function addClassWithName(newName) {
@@ -600,6 +605,7 @@ export default {
             dkeys = null;
             store();
             updateDisplay();
+            resetHistory();
         }
 
         async function renameClassTo(newName) {
@@ -633,6 +639,7 @@ export default {
             saveClassList(nextList);
             setCurrentClassState(trimmed, true);
             store();
+            resetHistory();
         }
 
         function onTitleFocus() {
@@ -758,6 +765,7 @@ export default {
                 saveClassList([...refs.classList.value, refs.currentClass.value]);
             }
             refs.storeData.value = 1;
+            pushHistory(jsondata);
         }
 
         function endEdit(e, o, num, pos) {
@@ -995,6 +1003,7 @@ export default {
                 jsondata = null;
                 dkeys = null;
                 refs.storeData.value = 0;
+                resetHistory(null);
             }
         }
 
@@ -1740,6 +1749,99 @@ export default {
             }
         };
 
+        const MAX_HISTORY = 50;
+        const historyStack = ref([]);
+        const historyIndex = ref(-1);
+        let isRestoringHistory = false;
+
+        const canUndo = computed(() => historyIndex.value > 0);
+        const canRedo = computed(() => historyIndex.value >= 0 && historyIndex.value < historyStack.value.length - 1);
+
+        function resetHistory(snapshot = jsondata) {
+            historyStack.value = [snapshot || null];
+            historyIndex.value = 0;
+        }
+
+        function pushHistory(snapshot) {
+            if (isRestoringHistory) return;
+            const current = historyStack.value[historyIndex.value];
+            if (current === snapshot) return;
+            const nextStack = historyStack.value.slice(0, historyIndex.value + 1);
+            nextStack.push(snapshot);
+            if (nextStack.length > MAX_HISTORY) {
+                nextStack.shift();
+            }
+            historyStack.value = nextStack;
+            historyIndex.value = nextStack.length - 1;
+        }
+
+        async function restoreHistoryAt(targetIndex) {
+            if (isRestoringHistory) return;
+            if (targetIndex < 0 || targetIndex >= historyStack.value.length) return;
+            isRestoringHistory = true;
+            try {
+                historyIndex.value = targetIndex;
+                const snapshot = historyStack.value[targetIndex];
+                const className = refs.currentClass.value;
+                await resetClassFields();
+                if (snapshot) {
+                    parseRawData(snapshot);
+                    await applyLoadedData();
+                    localStorage.setItem(getClassDataKey(className), snapshot);
+                    localStorage.setItem(CURRENT_CLASS_KEY, className);
+                    if (!refs.classList.value.includes(className)) {
+                        saveClassList([...refs.classList.value, className]);
+                    }
+                    refs.storeData.value = 1;
+                } else {
+                    jsondata = null;
+                    dkeys = null;
+                    localStorage.removeItem(getClassDataKey(className));
+                    refs.storeData.value = 0;
+                    await loadClassPhotos(className);
+                }
+            } finally {
+                isRestoringHistory = false;
+            }
+        }
+
+        async function undo() {
+            if (!canUndo.value) return;
+            await restoreHistoryAt(historyIndex.value - 1);
+        }
+
+        async function redo() {
+            if (!canRedo.value) return;
+            await restoreHistoryAt(historyIndex.value + 1);
+        }
+
+        function handleHistoryKeydown(event) {
+            if (tourActive.value) return;
+            if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+            const target = event.target;
+            if (
+                target &&
+                (target.tagName === 'INPUT' ||
+                    target.tagName === 'TEXTAREA' ||
+                    target.tagName === 'SELECT' ||
+                    target.isContentEditable)
+            ) {
+                return;
+            }
+            const key = event.key.toLowerCase();
+            if (key === 'z' && !event.shiftKey) {
+                if (canUndo.value) {
+                    event.preventDefault();
+                    undo();
+                }
+            } else if ((key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey)) {
+                if (canRedo.value) {
+                    event.preventDefault();
+                    redo();
+                }
+            }
+        }
+
         onMounted(async () => {
             await migrateLegacyStorage();
             await loadData();
@@ -1749,6 +1851,7 @@ export default {
             }
 
             await applyLoadedData();
+            resetHistory();
 
             if (!dkeys) {
                 startTour();
@@ -1761,6 +1864,7 @@ export default {
             document.body.addEventListener('dragover', handleBodyDragOver);
             document.body.addEventListener('drop', handleBodyDrop);
             globalThis.addEventListener('paste', handleGlobalPaste);
+            window.addEventListener('keydown', handleHistoryKeydown);
             window.addEventListener('beforeprint', handleBeforePrint);
             window.addEventListener('afterprint', resetPrintLayout);
             if (window.matchMedia) {
@@ -1773,6 +1877,7 @@ export default {
             document.body.removeEventListener('dragover', handleBodyDragOver);
             document.body.removeEventListener('drop', handleBodyDrop);
             globalThis.removeEventListener('paste', handleGlobalPaste);
+            window.removeEventListener('keydown', handleHistoryKeydown);
             window.removeEventListener('beforeprint', handleBeforePrint);
             window.removeEventListener('afterprint', resetPrintLayout);
             window.removeEventListener('resize', updateTourPosition);
@@ -1837,7 +1942,11 @@ export default {
             startTour,
             endTour,
             nextTourStep,
-            prevTourStep
+            prevTourStep,
+            canUndo,
+            canRedo,
+            undo,
+            redo
         };
     }
 };
