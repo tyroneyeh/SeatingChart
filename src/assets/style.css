@@ -135,6 +135,10 @@
 .app-version-badge {
     font-size: 0.65em;
 }
+.github-build-badge {
+    font-size: 0.75rem;
+    line-height: 1;
+}
 .jsdelivr-badge {
     margin-left: -51px;
     max-width: none;

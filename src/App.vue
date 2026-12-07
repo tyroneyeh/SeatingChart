@@ -298,9 +298,17 @@
         <span aria-hidden="true">&middot;</span>
         <a href="./privacy" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none">{{ $gettext('Privacy Policy') }}</a>
         <span aria-hidden="true">&middot;</span>
-        <a href="https://github.com/tyroneyeh/SeatingChart/" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1">
+        <a href="https://github.com/tyroneyeh/SeatingChart/" target="_blank" rel="noopener noreferrer" :title="appBuildDateTooltip" class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1">
             <span>&copy; {{ currentYear }} {{ $gettext('TY Seating Chart') }}</span>
-            <span class="badge text-bg-secondary fw-normal">v{{ appVersion }}</span>
+            <span v-if="appBuildRelativeTime" class="d-inline-flex align-items-center overflow-hidden rounded github-build-badge">
+                <span class="text-bg-dark px-2 py-1 d-inline-flex align-items-center gap-1">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                    </svg>
+                    <span>GitHub</span>
+                </span>
+                <span class="text-bg-success px-2 py-1">{{ appBuildRelativeTime }}</span>
+            </span>
             <span v-if="!hideJsdelivrBadge" class="d-inline-flex overflow-hidden rounded">
                 <img @error="hideJsdelivrBadge = true" src="https://data.jsdelivr.com/v1/package/gh/tyroneyeh/SeatingChart/badge?style=rounded" alt="JSDelivr CDN" referrerpolicy="no-referrer" height="20" class="jsdelivr-badge" />
             </span>
@@ -317,6 +325,7 @@ import { currentLanguage, translate } from './utils/i18n';
 
 const loadedFonts = new Set();
 const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '';
+const appBuildDate = typeof __APP_BUILD_DATE__ !== 'undefined' ? __APP_BUILD_DATE__ : '';
 
 function goHome() {
     const currentOrigin = location.origin;
@@ -2260,6 +2269,44 @@ export default {
             }
         });
 
+        const appBuildDateTooltip = computed(() => {
+            if (!appBuildDate) return '';
+            const d = new Date(appBuildDate);
+            if (isNaN(d.getTime())) return appBuildDate;
+            const p = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+        });
+
+        const appBuildRelativeTime = computed(() => {
+            if (!appBuildDate) return '';
+            const d = new Date(appBuildDate);
+            if (isNaN(d.getTime())) return appBuildDate;
+            const lang = currentLanguage.value || 'en';
+            let rtf;
+            try {
+                rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
+            } catch {
+                rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'short' });
+            }
+            const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+            if (diffSec < 60) return rtf.format(0, 'second');
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return rtf.format(-diffMin, 'minute');
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return rtf.format(-diffHour, 'hour');
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            const diffDays = Math.max(1, Math.round((today - target) / 86400000));
+            if (diffDays < 14) return rtf.format(-diffDays, 'day');
+            if (diffDays < 30) return rtf.format(-Math.round(diffDays / 7), 'week');
+            if (diffDays < 365) {
+                const months = Math.round(diffDays / 30);
+                if (months < 12) return rtf.format(-months, 'month');
+            }
+            return rtf.format(-Math.round(diffDays / 365), 'year');
+        });
+
         return {
             ...storeRefs,
             ...refs,
@@ -2303,6 +2350,8 @@ export default {
             startHideOptionMenu,
             keepMenuOptionOpen,
             appVersion,
+            appBuildDateTooltip,
+            appBuildRelativeTime,
             currentYear: new Date().getFullYear(),
             tourActive,
             tourStepIndex,

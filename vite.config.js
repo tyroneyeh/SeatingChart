@@ -149,11 +149,16 @@ function getAppVersion() {
   return '1.0.0';
 }
 
+function getLastCommitDate() {
+  return new Date().toISOString();
+}
+
 export default defineConfig({
   root: 'src',
   publicDir: false,
   define: {
-    __APP_VERSION__: JSON.stringify(getAppVersion())
+    __APP_VERSION__: JSON.stringify(getAppVersion()),
+    __APP_BUILD_DATE__: JSON.stringify(getLastCommitDate())
   },
   plugins: [vue(), viteSingleFile(), observatoryHeadersPlugin(), chromeAiCommitPlugin(__dirname)],
   build: {
