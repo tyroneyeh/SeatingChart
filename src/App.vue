@@ -1591,7 +1591,6 @@ export default {
         };
         let printMediaQuery = null;
 
-        const TOUR_STORAGE_KEY = 'tourCompleted';
         const tourSteps = [
             {
                 selector: null,
@@ -1722,7 +1721,6 @@ export default {
 
         const endTour = () => {
             tourActive.value = false;
-            localStorage.setItem(TOUR_STORAGE_KEY, '1');
             window.removeEventListener('resize', updateTourPosition);
             window.removeEventListener('scroll', updateTourPosition, true);
             window.removeEventListener('keydown', handleTourKeydown);
@@ -1752,7 +1750,7 @@ export default {
 
             await applyLoadedData();
 
-            if (!dkeys && !localStorage.getItem(TOUR_STORAGE_KEY)) {
+            if (!dkeys) {
                 startTour();
             }
 
