@@ -246,6 +246,9 @@
         <a href="https://github.com/tyroneyeh/SeatingChart/" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1">
             <span>&copy; {{ currentYear }} {{ $gettext('TY Seating Chart') }}</span>
             <span class="badge text-bg-secondary fw-normal">v{{ appVersion }}</span>
+            <span v-if="!hideJsdelivrBadge" class="d-inline-flex overflow-hidden rounded">
+                <img @error="hideJsdelivrBadge = true" src="https://data.jsdelivr.com/v1/package/gh/tyroneyeh/SeatingChart/badge?style=rounded" alt="JSDelivr CDN" referrerpolicy="no-referrer" height="20" class="jsdelivr-badge" />
+            </span>
         </a>
     </footer>
 </template>
@@ -1749,6 +1752,7 @@ export default {
             }
         };
 
+        const hideJsdelivrBadge = ref(false);
         const MAX_HISTORY = 50;
         const historyStack = ref([]);
         const historyIndex = ref(-1);
@@ -1946,7 +1950,8 @@ export default {
             canUndo,
             canRedo,
             undo,
-            redo
+            redo,
+            hideJsdelivrBadge
         };
     }
 };

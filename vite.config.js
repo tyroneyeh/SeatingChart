@@ -35,7 +35,7 @@ function buildSecurityHeaders(scriptHashes, styleHashes) {
       "default-src 'none'",
       `script-src ${scriptSrc}`,
       `style-src ${styleSrc}`,
-      "img-src 'self' data:",
+      "img-src 'self' data: https://data.jsdelivr.com",
       "font-src 'self' https://gcore.jsdelivr.net https://raw.githack.com https://rawcdn.githack.com",
       "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com https://gcore.jsdelivr.net https://raw.githack.com https://rawcdn.githack.com",
       "worker-src 'self'",

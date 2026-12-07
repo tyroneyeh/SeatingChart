@@ -135,6 +135,10 @@
 .app-version-badge {
     font-size: 0.65em;
 }
+.jsdelivr-badge {
+    margin-left: -51px;
+    max-width: none;
+}
 .title-input {
     font-size: inherit;
     line-height: inherit;
