@@ -1836,41 +1836,184 @@ export default {
             showGroupModal.value = false;
         }
 
-        function chooseBlockDimensions(size, cols, rows) {
-            if (size <= 1) return [1, 1];
-            let best = null;
-            for (let bw = 1; bw <= Math.min(size, cols); bw++) {
-                if (size % bw !== 0) continue;
-                const bh = size / bw;
-                if (bh > rows) continue;
-                const fitsDiv = (cols % bw === 0 ? 0 : 1) + (rows % bh === 0 ? 0 : 1);
-                const aspect = Math.abs(bw - bh);
-                const score = fitsDiv * 100 + aspect * 10 + (bw < bh ? 1 : 0);
-                if (!best || score < best.score) {
-                    best = { bw, bh, score };
+        function clusterAdjacentSeats(activeCoords, size, cols = 0, rows = 0) {
+            const unassigned = new Map();
+            for (const p of activeCoords) {
+                unassigned.set(`${p.x},${p.y}`, p);
+            }
+            const groups = [];
+
+            if (size === 3 && cols > 0 && rows > 0) {
+                const tryTake = (coords) => {
+                    const items = [];
+                    for (const [x, y] of coords) {
+                        const p = unassigned.get(`${x},${y}`);
+                        if (!p) return false;
+                        items.push(p);
+                    }
+                    for (const [x, y] of coords) {
+                        unassigned.delete(`${x},${y}`);
+                    }
+                    groups.push(items);
+                    return true;
+                };
+
+                for (let by = 0; by + 1 < rows; by += 2) {
+                    for (let bx = 0; bx + 2 < cols; bx += 3) {
+                        tryTake([
+                            [bx, by],
+                            [bx + 1, by],
+                            [bx, by + 1]
+                        ]);
+                        tryTake([
+                            [bx + 2, by],
+                            [bx + 1, by + 1],
+                            [bx + 2, by + 1]
+                        ]);
+                    }
+                }
+                for (let by = 0; by + 2 < rows; by += 3) {
+                    for (let bx = 0; bx + 1 < cols; bx++) {
+                        if (
+                            unassigned.has(`${bx},${by}`) &&
+                            unassigned.has(`${bx + 1},${by}`) &&
+                            unassigned.has(`${bx},${by + 1}`) &&
+                            unassigned.has(`${bx + 1},${by + 1}`) &&
+                            unassigned.has(`${bx},${by + 2}`) &&
+                            unassigned.has(`${bx + 1},${by + 2}`)
+                        ) {
+                            tryTake([
+                                [bx, by],
+                                [bx + 1, by],
+                                [bx, by + 1]
+                            ]);
+                            tryTake([
+                                [bx + 1, by + 1],
+                                [bx, by + 2],
+                                [bx + 1, by + 2]
+                            ]);
+                        }
+                    }
                 }
             }
-            if (best) return [best.bw, best.bh];
-            const bw = Math.max(1, Math.min(cols, Math.ceil(Math.sqrt(size))));
-            const bh = Math.max(1, Math.min(rows, Math.ceil(size / bw)));
-            return [bw, bh];
+
+            const dirs = [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1]
+            ];
+            const degree = (p) =>
+                dirs.reduce((count, [dx, dy]) => count + (unassigned.has(`${p.x + dx},${p.y + dy}`) ? 1 : 0), 0);
+
+            while (unassigned.size > 0) {
+                let seed = null;
+                let seedScore = Infinity;
+                for (const p of unassigned.values()) {
+                    const d = degree(p);
+                    const score = (d <= 1 ? 0 : d === 2 ? 1 : 2) * 10000 + p.y * 100 + p.x;
+                    if (score < seedScore) {
+                        seedScore = score;
+                        seed = p;
+                    }
+                }
+                const group = [seed];
+                unassigned.delete(`${seed.x},${seed.y}`);
+
+                while (group.length < size && unassigned.size > 0) {
+                    const adjacent = new Map();
+                    for (const m of group) {
+                        for (const [dx, dy] of dirs) {
+                            const key = `${m.x + dx},${m.y + dy}`;
+                            if (unassigned.has(key)) {
+                                adjacent.set(key, unassigned.get(key));
+                            }
+                        }
+                    }
+                    const candidates = adjacent.size > 0 ? [...adjacent.values()] : [...unassigned.values()];
+                    let best = null;
+                    let bestScore = Infinity;
+                    for (const c of candidates) {
+                        let sumDist2 = 0;
+                        for (const m of group) {
+                            const dx = c.x - m.x;
+                            const dy = c.y - m.y;
+                            sumDist2 += dx * dx + dy * dy;
+                        }
+                        const score = sumDist2 * 1000 + degree(c) * 150 + c.y * 0.1 + c.x * 0.01;
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = c;
+                        }
+                    }
+                    group.push(best);
+                    unassigned.delete(`${best.x},${best.y}`);
+                }
+                groups.push(group);
+            }
+            return groups;
         }
 
-        function buildGroupColorPalette(groupCount) {
+        function assignGroupColors(groups, cols) {
             const totalPalette = 47;
-            if (groupCount <= 0) return [];
+            const groupCount = groups.length;
+            if (groupCount === 0) return [];
+
+            const seatToGroup = new Map();
+            groups.forEach((members, gIdx) => {
+                members.forEach((p) => seatToGroup.set(`${p.x},${p.y}`, gIdx));
+            });
+
+            const dirs = [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1]
+            ];
+            const neighbors = groups.map((members, gIdx) => {
+                const adj = new Set();
+                for (const p of members) {
+                    for (const [dx, dy] of dirs) {
+                        const nIdx = seatToGroup.get(`${p.x + dx},${p.y + dy}`);
+                        if (nIdx !== undefined && nIdx !== gIdx) adj.add(nIdx);
+                    }
+                }
+                return adj;
+            });
+
             const usable = Math.min(groupCount, totalPalette);
-            const evenlySpaced = [];
+            const pool = [];
             for (let k = 0; k < usable; k++) {
-                evenlySpaced.push(Math.floor((k * totalPalette) / usable) + 1);
+                pool.push(Math.floor((k * totalPalette) / usable) + 1);
             }
-            const half = Math.ceil(usable / 2);
-            const interleaved = [];
-            for (let g = 0; g < groupCount; g++) {
-                const slot = (((g % 2) * half) + Math.floor(g / 2)) % usable;
-                interleaved.push(evenlySpaced[slot]);
+
+            const hueDist = (a, b) => {
+                const diff = Math.abs(a - b);
+                return Math.min(diff, totalPalette - diff);
+            };
+
+            const assigned = new Array(groupCount).fill(0);
+            const usedColors = new Set();
+
+            for (let gIdx = 0; gIdx < groupCount; gIdx++) {
+                const neighborColors = [...neighbors[gIdx]].map((n) => assigned[n]).filter(Boolean);
+                const candidates = usedColors.size < pool.length ? pool.filter((c) => !usedColors.has(c)) : pool;
+
+                let bestColor = candidates[0] || 1;
+                if (neighborColors.length > 0) {
+                    let bestMinDist = -1;
+                    for (const c of candidates) {
+                        const minDist = Math.min(...neighborColors.map((nc) => hueDist(c, nc)));
+                        if (minDist > bestMinDist) {
+                            bestMinDist = minDist;
+                            bestColor = c;
+                        }
+                    }
+                }
+                assigned[gIdx] = bestColor;
+                usedColors.add(bestColor);
             }
-            return interleaved;
+            return assigned;
         }
 
         function applyGrouping() {
@@ -1889,63 +2032,81 @@ export default {
             const filterOccupied = groupSkipEmpty.value && occupiedSet.size > 0;
             const isActive = (idx) => !filterOccupied || occupiedSet.has(idx);
 
-            const orderedIndices = [];
-            if (groupMode.value === 'row') {
-                const snake = cols % size !== 0;
+            let groups = [];
+            if (groupMode.value === 'block') {
+                const activeCoords = [];
                 for (let y = 1; y <= rows; y++) {
-                    const reverse = snake && y % 2 === 0;
-                    for (let step = 0; step < cols; step++) {
-                        const x = reverse ? cols - step : step + 1;
+                    for (let x = 1; x <= cols; x++) {
                         const idx = indexPos(x, y);
-                        if (isActive(idx)) orderedIndices.push(idx);
+                        if (isActive(idx)) {
+                            activeCoords.push({ x: x - 1, y: y - 1, idx });
+                        }
                     }
                 }
-            } else if (groupMode.value === 'col') {
-                const snake = rows % size !== 0;
-                for (let x = 1; x <= cols; x++) {
-                    const reverse = snake && x % 2 === 0;
-                    for (let step = 0; step < rows; step++) {
-                        const y = reverse ? rows - step : step + 1;
-                        const idx = indexPos(x, y);
-                        if (isActive(idx)) orderedIndices.push(idx);
-                    }
-                }
+                groups = clusterAdjacentSeats(activeCoords, size, cols, rows);
             } else {
-                const [bw, bh] = chooseBlockDimensions(size, cols, rows);
-                const blockRows = Math.ceil(rows / bh);
-                const blockCols = Math.ceil(cols / bw);
-                for (let br = 0; br < blockRows; br++) {
-                    const reverseBlockRow = br % 2 === 1;
-                    for (let bcStep = 0; bcStep < blockCols; bcStep++) {
-                        const bc = reverseBlockRow ? blockCols - 1 - bcStep : bcStep;
-                        const yStart = br * bh + 1;
-                        const yEnd = Math.min(rows, yStart + bh - 1);
-                        const xStart = bc * bw + 1;
-                        const xEnd = Math.min(cols, xStart + bw - 1);
-                        for (let y = yStart; y <= yEnd; y++) {
-                            for (let x = xStart; x <= xEnd; x++) {
-                                const idx = indexPos(x, y);
-                                if (isActive(idx)) orderedIndices.push(idx);
+                const ordered = [];
+                if (groupMode.value === 'row') {
+                    const snake = cols % size !== 0;
+                    for (let y = 1; y <= rows; y++) {
+                        const reverse = snake && y % 2 === 0;
+                        for (let step = 0; step < cols; step++) {
+                            const x = reverse ? cols - step : step + 1;
+                            const idx = indexPos(x, y);
+                            if (isActive(idx)) ordered.push({ x: x - 1, y: y - 1, idx });
+                        }
+                    }
+                } else {
+                    const snake = rows % size !== 0;
+                    for (let x = 1; x <= cols; x++) {
+                        const reverse = snake && x % 2 === 0;
+                        for (let step = 0; step < rows; step++) {
+                            const y = reverse ? rows - step : step + 1;
+                            const idx = indexPos(x, y);
+                            if (isActive(idx)) ordered.push({ x: x - 1, y: y - 1, idx });
+                        }
+                    }
+                }
+                for (let i = 0; i < ordered.length; i += size) {
+                    groups.push(ordered.slice(i, i + size));
+                }
+            }
+
+            if (groupMergeSingle.value && groups.length >= 2) {
+                for (let i = groups.length - 1; i >= 0; i--) {
+                    if (groups[i].length === 1 && groups.length >= 2) {
+                        const lone = groups[i][0];
+                        let bestIdx = -1;
+                        let bestScore = Infinity;
+                        for (let j = 0; j < groups.length; j++) {
+                            if (j === i) continue;
+                            let minDist2 = Infinity;
+                            for (const m of groups[j]) {
+                                const dx = m.x - lone.x;
+                                const dy = m.y - lone.y;
+                                const d2 = dx * dx + dy * dy;
+                                if (d2 < minDist2) minDist2 = d2;
                             }
+                            const score = minDist2 * 100 + groups[j].length;
+                            if (score < bestScore) {
+                                bestScore = score;
+                                bestIdx = j;
+                            }
+                        }
+                        if (bestIdx >= 0) {
+                            groups[bestIdx].push(lone);
+                            groups.splice(i, 1);
                         }
                     }
                 }
             }
 
-            const groups = [];
-            for (let i = 0; i < orderedIndices.length; i += size) {
-                groups.push(orderedIndices.slice(i, i + size));
-            }
-            if (groupMergeSingle.value && groups.length >= 2 && groups[groups.length - 1].length === 1) {
-                groups[groups.length - 2].push(groups.pop()[0]);
-            }
-
-            const palette = buildGroupColorPalette(groups.length);
+            const palette = assignGroupColors(groups, cols);
             const nextColors = new Array(totalSeats).fill(0);
             groups.forEach((members, gIdx) => {
                 const colorVal = palette[gIdx] || 1;
-                members.forEach((seatIdx) => {
-                    nextColors[seatIdx] = colorVal;
+                members.forEach((p) => {
+                    nextColors[p.idx] = colorVal;
                 });
             });
 
