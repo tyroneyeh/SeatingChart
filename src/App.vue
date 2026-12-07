@@ -1420,6 +1420,7 @@ export default {
 
         function print() {
             refs.toggleSubmenu.value = false;
+            handleBeforePrint();
             window.print();
         }
 
@@ -1581,10 +1582,20 @@ export default {
             const el = document.getElementById('print-area');
             if (!el) return;
 
-            const A4_HEIGHT_PX = 1122;
-            const contentHeight = el.offsetHeight + 120;
-            const scale = contentHeight > A4_HEIGHT_PX ? A4_HEIGHT_PX / contentHeight : 1;
+            el.style.zoom = '';
+            el.getBoundingClientRect();
+
+            const A4_PRINTABLE_HEIGHT_PX = 1084;
+            const headerHeight = el.previousElementSibling?.offsetHeight || 0;
+            const availableHeight = Math.max(200, A4_PRINTABLE_HEIGHT_PX - headerHeight - 16);
+            const childMaxHeight = Math.max(
+                0,
+                ...Array.from(el.children).map((child) => Math.max(child.scrollHeight, child.offsetHeight))
+            );
+            const contentHeight = Math.max(el.scrollHeight, el.offsetHeight, childMaxHeight);
+            const scale = contentHeight > availableHeight ? availableHeight / contentHeight : 1;
             el.style.zoom = scale;
+            el.getBoundingClientRect();
         };
         const resetPrintLayout = () => {
             const el = document.getElementById('print-area');
@@ -1597,7 +1608,9 @@ export default {
             }
         };
         const handlePrintMediaChange = (mql) => {
-            if (!mql.matches) {
+            if (mql.matches) {
+                handleBeforePrint();
+            } else {
                 resetPrintLayout();
             }
         };
