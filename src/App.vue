@@ -131,12 +131,12 @@
                     <tr class="seat-container" v-for="n in totalNamelist" :key="'student-' + n" @mouseover="tipPhoto(n)" @mouseout="photo = null" :class="{ 'border-secondary': n % 5 == 0, dragging: draggingPos == `student-${n}` }" :style="{ 'font-size': fontSizeL + 'em' }" draggable="true" @dragstart="dragStart($event, 'student', n)" @dragover.prevent @drop="drop($event, n)">
                         <td class="p-1" :class="{ 'border-start': n % 5 == 0 }" v-show="showNumber" :colspan="!showName ? 2 : 0">
                             <label class="d-flex w-100">
-                                <input class="form-check-input d-print-none" type="checkbox" @click="doSpeak(n)" @focus="showPos(n, 1)" @keydown="editKeydown($event, 'nameBgCtl', n)" ref="nameBgCtl" v-model="nameBgCtlChecked" :value="namelist[n - 1]?.innerText && n" />
+                                <input class="form-check-input d-print-none" type="checkbox" @click="doSpeak(n)" @focus="showPos(n, 1)" @keydown="editKeydown($event, 'nameBgCtl', n)" :ref="(el) => { if (el) nameBgCtl[n - 1] = el; else if (nameBgCtl.length > totalNamelist) nameBgCtl.length = totalNamelist; }" v-model="nameBgCtlChecked" :value="namelist[n - 1]?.innerText && n" />
                                 <span class="d-none d-print-block px-1 mobile-no-print">{{ nameBgCtl[n - 1]?.checked ? '✓' : '☐' }}</span>
                                 <span class="d-flex justify-content-end min-w-20px">{{ n }}</span>
                             </label>
                         </td>
-                        <td class="py-1 namearea text-truncate with-pencil" v-show="showName" :class="{ 'border-end': n % 5 == 0 }" :colspan="!showNumber ? 2 : 0" @focus="showPos(n, 1)" @paste.stop="editPaste($event, 'namelist', n)" @keydown="editKeydown($event, 'namelist', n)" @click="startEdit($event.target); toggleColor($event)" @blur="endEdit($event)" ref="namelist" @mouseover="setTitle($event)"></td>
+                        <td class="py-1 namearea text-truncate with-pencil" v-show="showName" :class="{ 'border-end': n % 5 == 0 }" :colspan="!showNumber ? 2 : 0" @focus="showPos(n, 1)" @paste.stop="editPaste($event, 'namelist', n)" @keydown="editKeydown($event, 'namelist', n)" @click="startEdit($event.target); toggleColor($event)" @blur="endEdit($event)" :ref="(el) => { if (el) namelist[n - 1] = el; else if (namelist.length > totalNamelist) namelist.length = totalNamelist; }" @mouseover="setTitle($event)"></td>
                     </tr>
                 </tbody>
             </table>
@@ -180,11 +180,11 @@
                 </thead>
                 <tbody v-for="(n, index) in totalLeader" :key="'leader-' + index">
                     <tr class="leader-row" @drop="drop($event, index)">
-                        <th scope="row" class="text-end text-nowrap text-justify-last namearea with-pencil h-2em" colspan="2" @click="startEdit($event.target)" @blur="endEdit($event)" @keydown="editKeydown($event, 'leadernames', n)" @paste.stop="editPaste($event, 'leadernames', n)" ref="leadernames"></th>
+                        <th scope="row" class="text-end text-nowrap text-justify-last namearea with-pencil h-2em" colspan="2" @click="startEdit($event.target)" @blur="endEdit($event)" @keydown="editKeydown($event, 'leadernames', n)" @paste.stop="editPaste($event, 'leadernames', n)" :ref="(el) => { if (el) leadernames[index] = el; }"></th>
                     </tr>
                     <tr class="seat-container leader-row h-2em" :class="{ dragging: draggingPos == `leader-${index}` }" @mouseover="showPos(leaders[n - 1]?.innerText, 1)" @mouseout="showPos(leaders[n - 1]?.innerText, 0)" draggable="true" @dragstart="dragStart($event, 'leader', index)" @dragover.prevent @drop="drop($event, index)">
-                        <td class="with-pencil" :class="{ 'text-end no-border-right': showName, 'text-center': !showName }" @click="startEdit($event.target)" :colspan="!showName ? 2 : 0" v-show="showNumber" @keydown="editKeydown($event, 'leaders', n)" @blur="endEdit($event, 'leaders', $event.target.innerText, n)" @paste.stop="editPaste($event, 'leaders', n)" ref="leaders"></td>
-                        <td class="text-nowrap namearea no-border-left with-pencil" :class="{ 'text-center': !showNumber }" :colspan="!showNumber ? 2 : 0" v-show="showName" @click="startEdit($event.target)" ref="leadersname"></td>
+                        <td class="with-pencil" :class="{ 'text-end no-border-right': showName, 'text-center': !showName }" @click="startEdit($event.target)" :colspan="!showName ? 2 : 0" v-show="showNumber" @keydown="editKeydown($event, 'leaders', n)" @blur="endEdit($event, 'leaders', $event.target.innerText, n)" @paste.stop="editPaste($event, 'leaders', n)" :ref="(el) => { if (el) leaders[index] = el; }"></td>
+                        <td class="text-nowrap namearea no-border-left with-pencil" :class="{ 'text-center': !showNumber }" :colspan="!showNumber ? 2 : 0" v-show="showName" @click="startEdit($event.target)" :ref="(el) => { if (el) leadersname[index] = el; }"></td>
                     </tr>
                 </tbody>
             </table>

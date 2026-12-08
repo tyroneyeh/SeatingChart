@@ -113,6 +113,15 @@ function observatoryHeadersPlugin() {
 
   return {
     name: 'observatory-csp-headers',
+    transformIndexHtml(html, ctx) {
+      if (ctx.server) {
+        return html.replace(
+          /\s*<!--\s*Cloudflare Web Analytics\s*-->[\s\S]*?<!--\s*End Cloudflare Web Analytics\s*-->\s*/i,
+          '\n'
+        );
+      }
+      return html;
+    },
     configureServer(server) {
       server.middlewares.use(serveRootStaticFile);
     },
