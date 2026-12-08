@@ -15,8 +15,8 @@ fi
 
 COMMIT_COUNT=$(git rev-list --count HEAD 2>/dev/null || echo 0)
 NEXT_COUNT=$((COMMIT_COUNT + 1))
-NEXT_MINOR=$((NEXT_COUNT / 1000))
-NEXT_PATCH=$((NEXT_COUNT % 1000))
+NEXT_MINOR=$((NEXT_COUNT / 100))
+NEXT_PATCH=$((NEXT_COUNT % 100))
 
 NEXT_MINOR="$NEXT_MINOR" NEXT_PATCH="$NEXT_PATCH" node -e '
 const fs = require("node:fs");
