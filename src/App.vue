@@ -1428,37 +1428,55 @@ export default {
                 arr = arr.filter((i) => refs.nameBgCtlChecked.value.includes(i));
             }
 
-            const finalNumber = Math.floor(Math.random() * arr.length);
-            let current = 0;
+            if (arr.length === 0) {
+                refs.bingoButtonCtl.value = false;
+                refs.doBingo.value = false;
+                return;
+            }
 
-            const getDelay = (i, arrLength) => {
-                const t = i / arrLength;
-                const minDelay = 50;
-                const maxDelay = 200;
+            const finalIndex = Math.floor(Math.random() * arr.length);
+            const targetNumber = arr[finalIndex];
 
-                if (t < 0.3) {
-                    return maxDelay - (maxDelay - minDelay) * (t / 0.3);
-                } else if (t < 0.7) {
-                    return minDelay;
-                } else if (t <= 0.9) {
-                    return maxDelay - (maxDelay - minDelay) * ((t - 0.7) / 0.3) ** 2;
+            if (arr.length === 1) {
+                showPos(targetNumber, 1);
+                tipPhoto(targetNumber);
+                refs.nameBgCtlChecked.value = refs.nameBgCtlChecked.value.filter((n) => n != targetNumber);
+                refs.bingoButtonCtl.value = false;
+                doSpeak(targetNumber);
+                return;
+            }
+
+            const laps = Math.max(1, Math.ceil(20 / arr.length));
+            const totalSteps = laps * arr.length + finalIndex;
+
+            const getDelay = (step) => {
+                const t = step / totalSteps;
+                const fastDelay = 45;
+                const startDelay = 120;
+                const stopDelay = 380;
+
+                if (t < 0.2) {
+                    const p = t / 0.2;
+                    return startDelay - (startDelay - fastDelay) * p;
                 }
-                return maxDelay - (maxDelay - minDelay) * ((t - 0.7) / 0.3) ** 20;
+                if (t < 0.55) {
+                    return fastDelay;
+                }
+                const p = (t - 0.55) / 0.45;
+                return fastDelay + (stopDelay - fastDelay) * (p ** 3);
             };
 
-            function roll(i) {
-                current = (current % arr.length) + 1;
-                showPos(arr[current - 1], 1);
-                tipPhoto(arr[current - 1]);
+            function roll(step) {
+                const currentNum = arr[step % arr.length];
+                showPos(currentNum, 1);
+                tipPhoto(currentNum);
 
-                if (i < arr.length) {
-                    setTimeout(() => roll(i + 1), getDelay(i, arr.length));
+                if (step < totalSteps) {
+                    setTimeout(() => roll(step + 1), getDelay(step));
                 } else {
-                    showPos(arr[finalNumber], 1);
-                    tipPhoto(arr[finalNumber]);
-                    refs.nameBgCtlChecked.value = refs.nameBgCtlChecked.value.filter((n) => n != arr[finalNumber]);
+                    refs.nameBgCtlChecked.value = refs.nameBgCtlChecked.value.filter((n) => n != targetNumber);
                     refs.bingoButtonCtl.value = false;
-                    doSpeak(arr[finalNumber]);
+                    doSpeak(targetNumber);
                 }
             }
 
