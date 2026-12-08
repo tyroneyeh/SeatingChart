@@ -1416,6 +1416,70 @@ export default {
                 : [];
         }
 
+        let bingoAudioCtx = null;
+
+        function getBingoAudioContext() {
+            const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!bingoAudioCtx) {
+                bingoAudioCtx = new AudioCtx();
+            }
+            if (bingoAudioCtx.state === 'suspended') {
+                bingoAudioCtx.resume().catch(() => {});
+            }
+            return bingoAudioCtx;
+        }
+
+        function playBingoTick(progress) {
+            if (!refs.speechVoice.value) return;
+            const ctx = getBingoAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                const freq = 520 + Math.min(1, Math.max(0, progress)) * 240;
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.7, now + 0.04);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } catch {
+                // ignore audio errors
+            }
+        }
+
+        function playBingoWin() {
+            if (!refs.speechVoice.value) return;
+            const ctx = getBingoAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const start = now + idx * 0.08;
+                    const dur = idx === notes.length - 1 ? 0.36 : 0.14;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.linearRampToValueAtTime(0.18, start + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + dur + 0.02);
+                });
+            } catch {
+                // ignore audio errors
+            }
+        }
+
         function binGo() {
             refs.bingoButtonCtl.value = true;
             refs.doBingo.value = true;
@@ -1434,15 +1498,20 @@ export default {
                 return;
             }
 
+            if (refs.speechVoice.value) {
+                getBingoAudioContext();
+            }
+
             const finalIndex = Math.floor(Math.random() * arr.length);
             const targetNumber = arr[finalIndex];
 
             if (arr.length === 1) {
                 showPos(targetNumber, 1);
                 tipPhoto(targetNumber);
+                playBingoWin();
                 refs.nameBgCtlChecked.value = refs.nameBgCtlChecked.value.filter((n) => n != targetNumber);
                 refs.bingoButtonCtl.value = false;
-                doSpeak(targetNumber);
+                setTimeout(() => doSpeak(targetNumber), 280);
                 return;
             }
 
@@ -1472,11 +1541,13 @@ export default {
                 tipPhoto(currentNum);
 
                 if (step < totalSteps) {
+                    playBingoTick(step / totalSteps);
                     setTimeout(() => roll(step + 1), getDelay(step));
                 } else {
+                    playBingoWin();
                     refs.nameBgCtlChecked.value = refs.nameBgCtlChecked.value.filter((n) => n != targetNumber);
                     refs.bingoButtonCtl.value = false;
-                    doSpeak(targetNumber);
+                    setTimeout(() => doSpeak(targetNumber), 280);
                 }
             }
 
