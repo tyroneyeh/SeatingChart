@@ -3,26 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="XMksXOyLKjmb5ytHkIccl5eZYVXte1OgEkrzg2UWaKs" />
-  <title>TY座位表 - TY Seating Chart</title>
+  <title>TY座位表｜免費線上教室座位表、隨機換座位與抽籤工具 - TY Seating Chart</title>
   <link rel="icon" href="/favicon.ico" />
-  <meta name="description" content="TY座位表 提供老師與學生們可以快速隨機產生座位表，支援即時編輯並提供下載的功能" />
-  <meta name="keywords" content="免費線上座位 座位表生成器 教室座位表 換座位 教室抽籤 隨機座位 座位表" />
+  <meta name="description" content="TY座位表是專為老師與班級設計的免費線上教室座位表工具，免安裝免登入、資料存於本機。支援隨機排座位、分組排位、拖曳換位、多班級管理、注音拼音字型、學生照片、抽籤點名、QR Code 分享與一鍵列印。" />
+  <meta name="keywords" content="教室座位表,線上座位表,座位表生成器,免費排座位,隨機換座位,分組排座位,教室抽籤,班級座位表,TY座位表,Online Classroom Seating Chart,Seating Chart Generator" />
   <meta name="author" content="TY的生活記錄 TY's Life in Taiwan" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#f8f9fa" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="canonical" href="https://ty-seatingchart.pages.dev" />
+  <link rel="canonical" href="https://ty-seatingchart.pages.dev/" />
   <!-- Open Graph / Facebook -->
-  <meta property="og:title" content="SeatingChart - 教室座位表 & Online Student Seating Chart for Teachers" />
-  <meta property="og:description" content="快速生成教室座位表，支援即時編輯、安排、拖拉、隨機座位、行列自訂、股長設定以及 JSON 備份" />
-  <meta property="og:url" content="https://ty-seatingchart.pages.dev" />
+  <meta property="og:site_name" content="TY座位表 - TY Seating Chart" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="TY座位表｜免費線上教室座位表與隨機排座位工具 - TY Seating Chart" />
+  <meta property="og:description" content="免安裝免登入的純前端教室座位表生成器，支援隨機換座位、分組排位、拖曳調整、多班級管理、注音拼音字型、學生照片、抽籤點名、QR Code 分享與列印。" />
+  <meta property="og:url" content="https://ty-seatingchart.pages.dev/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://ty-seatingchart.pages.dev/seatingchart.png" />
+  <meta property="og:image:alt" content="TY座位表線上教室座位表介面預覽" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="628" />
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SeatingChart - 教室座位表 & Teacher-Friendly Online Student Seating Chart" />
-  <meta name="twitter:description" content="管理學生座位表，支援即時編輯、拖拉、隨機座位、行列自訂、股長設定，以及 JSON/Local Storage 備份。Perfect for teachers." />
+  <meta name="twitter:title" content="TY座位表｜免費線上教室座位表 - TY Seating Chart" />
+  <meta name="twitter:description" content="免費開源線上教室座位表工具，支援隨機排座位、分組、拖曳換位、多班級管理、學生照片、抽籤與 JSON 備份。Free online classroom seating chart for teachers." />
   <meta name="twitter:image" content="https://ty-seatingchart.pages.dev/seatingchart.png" />
+  <meta name="twitter:image:alt" content="TY Seating Chart online classroom seating arrangement preview" />
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "TY座位表",
+        "alternateName": "TY Seating Chart",
+        "url": "https://ty-seatingchart.pages.dev/",
+        "description": "免費開源的純前端線上教室座位表工具，免安裝免登入，支援隨機排座位、分組排位、拖曳換位、多班級管理、注音拼音字型、學生照片本機保存、抽籤點名、QR Code 分享與列印。",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires a modern web browser with JavaScript enabled",
+        "inLanguage": ["zh-Hant", "en", "zh-Hans", "ja", "ko"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "TWD"
+        },
+        "screenshot": "https://ty-seatingchart.pages.dev/seatingchart.png",
+        "license": "https://github.com/tyroneyeh/SeatingChart/blob/main/LICENSE",
+        "author": {
+          "@type": "Person",
+          "name": "Tyrone Yeh",
+          "url": "https://github.com/tyroneyeh"
+        },
+        "featureList": [
+          "多班級管理與獨立儲存",
+          "隨機排座位與分組排位",
+          "拖曳名單與互換座位",
+          "一鍵貼上學生名單與 JSON 備份還原",
+          "注音與拼音字型切換",
+          "學生照片本機 IndexedDB 保存",
+          "抽籤點名與文字轉語音",
+          "分享連結與 QR Code 產生",
+          "列印與輸出 PDF",
+          "離線使用（Service Worker）"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "TY座位表需要註冊或登入嗎？學生資料會上傳到伺服器嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不需要註冊或登入。TY座位表採用純前端架構且無後端資料庫，所有班級名單、座位表與學生照片皆僅儲存在您自己的瀏覽器本機端（Local Storage 與 IndexedDB），不會上傳至外部伺服器。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "TY座位表支援哪些排座位與匯出功能？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "支援自訂教室排數與列數、直接貼上學生名單、一鍵隨機排座位、分組排位、拖曳交換座位、底色標記、多班級切換、JSON 檔案備份還原、分享連結與 QR Code，以及直接列印或匯出 PDF。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "沒有網路時可以使用 TY座位表嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以。本工具內建 Service Worker 離線快取，首次載入後即使在離線或網路不穩的教室環境中仍可正常開啟與編輯座位表。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body class="overflow-x-hidden">
   <div id="app" class="w-auto"></div>
@@ -39,7 +119,7 @@
       <li><b>開源專案：</b>本工具為開放原始碼專案，安全且持續維護。</li>
     </ul>
     <p>這是一個由開發者獨立維護的 Side Project ，致力於提供最簡便、有效率且完全免費的線上排座位工具。</p>
-    <h1>TY Seating Chart - A Highly Recommended Free Online Seating Tool</h1>
+    <h2>TY Seating Chart - A Highly Recommended Free Online Seating Tool</h2>
     <p>Welcome to TY Seating Chart. This is an online seating chart tool designed specifically for teachers and class leaders. It's easier than Word or Excel, aiming to solve the hassle of changing and arranging seats. Through this seating chart generator, you can easily complete random seating arrangements and configuration adjustments.</p>
     <h2>Core Features:</h2>
     <ul>

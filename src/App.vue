@@ -3,11 +3,11 @@
         <!-- top area -->
         <nav class="navbar navbar-expand-lg bg-light">
             <div class="container-fluid">
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" @click="toggleNavBarCtl">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" aria-label="Toggle navigation" @click="toggleNavBarCtl">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <a class="navbar-brand d-inline-flex align-items-center gap-2" href="#" @click.prevent="goHome">
-                    <span>🏠 {{ $gettext('TY Seating Chart') }}</span>
+                    <h1 class="fs-5 fw-normal mb-0 d-inline">🏠 {{ $gettext('TY Seating Chart') }}</h1>
                     <span class="badge text-bg-primary fw-normal app-version-badge">v{{ appVersion }}</span>
                 </a>
                 <div class="collapse navbar-collapse" :class="{ show: toggleNavbar }">

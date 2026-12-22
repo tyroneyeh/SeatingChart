@@ -1,14 +1,14 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { chromeAiCommitPlugin } from './scripts/dev-commit-helper.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.resolve(__dirname, 'dist');
+const distDir = path.join(os.tmpdir(), 'ty-seating-chart-build');
 
 function extractInlineHashes(html, tagName) {
   const regex = new RegExp(`<${tagName}\\b([^>]*)>([\\s\\S]*?)<\\/${tagName}>`, 'gi');
@@ -17,7 +17,7 @@ function extractInlineHashes(html, tagName) {
   while ((match = regex.exec(html)) !== null) {
     const attrs = match[1] || '';
     const content = match[2] || '';
-    if (tagName === 'script' && /\bsrc\s*=/i.test(attrs)) continue;
+    if (tagName === 'script' && (/\bsrc\s*=/i.test(attrs) || /\btype\s*=\s*["']application\/ld\+json["']/i.test(attrs))) continue;
     if (content.length > 0) {
       const digest = crypto.createHash('sha256').update(content, 'utf8').digest('base64');
       hashes.push(`'sha256-${digest}'`);
@@ -95,7 +95,9 @@ function observatoryHeadersPlugin() {
     ['/terms', { file: 'terms.html', mime: 'text/html; charset=utf-8' }],
     ['/terms.html', { file: 'terms.html', mime: 'text/html; charset=utf-8' }],
     ['/privacy', { file: 'privacy.html', mime: 'text/html; charset=utf-8' }],
-    ['/privacy.html', { file: 'privacy.html', mime: 'text/html; charset=utf-8' }]
+    ['/privacy.html', { file: 'privacy.html', mime: 'text/html; charset=utf-8' }],
+    ['/robots.txt', { file: 'robots.txt', mime: 'text/plain; charset=utf-8' }],
+    ['/sitemap.xml', { file: 'sitemap.xml', mime: 'application/xml; charset=utf-8' }]
   ]);
 
   function serveRootStaticFile(req, res, next) {
@@ -143,6 +145,7 @@ function observatoryHeadersPlugin() {
       const targetHtmlPath = path.join(__dirname, 'index.html');
       if (!fs.existsSync(builtHtmlPath)) return;
       fs.copyFileSync(builtHtmlPath, targetHtmlPath);
+      fs.rmSync(distDir, { recursive: true, force: true });
       const { scriptHashes, styleHashes } = collectAllInlineHashes(__dirname);
       const headers = buildSecurityHeaders(scriptHashes, styleHashes);
       fs.writeFileSync(path.join(__dirname, '_headers'), formatCloudflareHeaders(headers), 'utf8');
@@ -169,7 +172,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(getAppVersion()),
     __APP_BUILD_DATE__: JSON.stringify(getLastCommitDate())
   },
-  plugins: [vue(), viteSingleFile(), observatoryHeadersPlugin(), chromeAiCommitPlugin(__dirname)],
+  plugins: [vue(), viteSingleFile(), observatoryHeadersPlugin()],
   build: {
     outDir: distDir,
     emptyOutDir: true
