@@ -134,7 +134,7 @@
         <div class="col-sm-6" v-show="!showTitle"></div>
         <div class="text-nowrap text-end col-sm-3" v-show="showDate">
             <span class="namearea with-pencil" @click="startEdit($event.target)" @blur="endEdit($event)" ref="updateLabel">{{ $gettext('Date') }}:</span>
-            <span class="ps-2 with-pencil" @click="startEdit($event.target)" @blur="endEdit($event, 'today')" ref="today"></span>
+            <span class="ps-2 with-pencil" @click="startEdit($event.target)" @blur="endEdit($event, 'today')" ref="today">{{ initialToday }}</span>
         </div>
     </div>
 
@@ -205,7 +205,7 @@
                 </thead>
                 <tbody v-for="(n, index) in totalLeader" :key="'leader-' + index">
                     <tr class="leader-row" @drop="drop($event, index)">
-                        <th scope="row" class="text-end text-nowrap text-justify-last namearea with-pencil h-2em" colspan="2" @click="startEdit($event.target)" @blur="endEdit($event)" @keydown="editKeydown($event, 'leadernames', n)" @paste.stop="editPaste($event, 'leadernames', n)" :ref="(el) => { if (el) leadernames[index] = el; }"></th>
+                        <th scope="row" class="text-end text-nowrap text-justify-last namearea with-pencil h-2em" colspan="2" @click="startEdit($event.target)" @blur="endEdit($event)" @keydown="editKeydown($event, 'leadernames', n)" @paste.stop="editPaste($event, 'leadernames', n)" :ref="(el) => { if (el) leadernames[index] = el; }">{{ index === 0 ? $gettext('President') : index === 1 ? $gettext('Vice president') : '' }}</th>
                     </tr>
                     <tr class="seat-container leader-row h-2em" :class="{ dragging: draggingPos == `leader-${index}` }" @mouseover="showPos(leaders[n - 1]?.innerText, 1)" @mouseout="showPos(leaders[n - 1]?.innerText, 0)" draggable="true" @dragstart="dragStart($event, 'leader', index)" @dragover.prevent @drop="drop($event, index)">
                         <td class="with-pencil" :class="{ 'text-end no-border-right': showName, 'text-center': !showName }" @click="startEdit($event.target)" :colspan="!showName ? 2 : 0" v-show="showNumber" @keydown="editKeydown($event, 'leaders', n)" @blur="endEdit($event, 'leaders', $event.target.innerText, n)" @paste.stop="editPaste($event, 'leaders', n)" :ref="(el) => { if (el) leaders[index] = el; }"></td>
@@ -1993,6 +1993,7 @@ export default {
             }
         };
 
+        const initialToday = new Date().toLocaleDateString();
         const hideJsdelivrBadge = ref(false);
         const showGroupModal = ref(false);
         const groupSize = ref(4);
@@ -2545,6 +2546,7 @@ export default {
             canRedo,
             undo,
             redo,
+            initialToday,
             hideJsdelivrBadge,
             showGroupModal,
             groupSize,

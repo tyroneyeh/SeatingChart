@@ -127,10 +127,10 @@
     width: 30%;
 }
 .h-2em {
-    height: 2em;
+    height: calc(1.5em + 1rem);
 }
 .min-h-2em {
-    min-height: 2em;
+    min-height: calc(1.5em + 2rem);
 }
 .app-version-badge {
     font-size: 0.65em;
