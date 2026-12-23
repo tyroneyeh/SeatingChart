@@ -143,6 +143,18 @@
     margin-left: -51px;
     max-width: none;
 }
+.font-size-popover {
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: auto;
+}
+.font-size-range {
+    width: 120px;
+}
+.font-size-value {
+    min-width: 2.2em;
+    text-align: right;
+}
 .title-input {
     font-size: inherit;
     line-height: inherit;

@@ -39,14 +39,39 @@
                             <button class="form-control-sm" type="button" :title="$gettext('Undo') + ' (Ctrl+Z)'" :aria-label="$gettext('Undo')" @click="undo" :disabled="!canUndo">&#8630;</button>
                             <button class="form-control-sm" type="button" :title="$gettext('Redo') + ' (Ctrl+Y)'" :aria-label="$gettext('Redo')" @click="redo" :disabled="!canRedo">&#8631;</button>
                         </div>
-                        <div class="text-center text-nowrap h-100">
-                            <button class="form-control-sm" :title="$gettext('Font size')" @click="adujstFont('-')" :disabled="fontButtonCtl">-</button>
-                            <select class="form-control-sm" v-model="fontPos">
+                        <div ref="fontControlEl" class="position-relative text-center text-nowrap h-100" @mouseenter="keepFontRangeOpen" @mouseleave="startHideFontRange">
+                            <select class="form-control-sm" v-model="fontPos" :title="$gettext('Font size')" :aria-label="$gettext('Font size')" @click="openFontRange" @change="openFontRange">
                                 <option value="l">{{ $gettext('Left') }}</option>
                                 <option value="c">{{ $gettext('Center') }}</option>
                                 <option value="r">{{ $gettext('Right') }}</option>
                             </select>
-                            <button class="form-control-sm" :title="$gettext('Font size')" @click="adujstFont('+')">+</button>
+                            <div v-if="showFontRange" class="dropdown-menu show font-size-popover p-2 shadow-sm">
+                                <div class="d-flex align-items-center gap-2">
+                                    <input
+                                        type="range"
+                                        class="form-range font-size-range"
+                                        min="0.5"
+                                        max="4"
+                                        step="0.1"
+                                        v-model.number="currentFontSize"
+                                        @input="keepFontRangeOpen"
+                                        @change="store()"
+                                        :title="`${$gettext('Font size')}: ${currentFontSize.toFixed(1)}`"
+                                        :aria-label="$gettext('Font size')"
+                                    />
+                                    <span class="small text-secondary font-size-value">{{ currentFontSize.toFixed(1) }}</span>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-secondary py-0 px-1"
+                                        :title="$gettext('Reset Font Size')"
+                                        :aria-label="$gettext('Reset Font Size')"
+                                        :disabled="isDefaultFontSize"
+                                        @click="resetFontSize"
+                                    >
+                                        &#8634;
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                         <div class="text-center">
                             <button class="form-control-sm btn-outline-secondary dropdown-toggle" type="button" @click="toggleOptionmenu = !toggleOptionmenu" accesskey="o">{{ $gettext('Options') }}</button>
@@ -1388,22 +1413,72 @@ export default {
             c: 'fontSizeC',
             l: 'fontSizeL'
         };
+        const defaultFontSizeMap = {
+            r: 1.2,
+            c: 1.8,
+            l: 1
+        };
 
-        async function adujstFont(direction) {
-            const key = fontSizeMap[refs.fontPos.value];
-            if (key) {
-                const val = storeRefs[key].value + (direction == '+' ? 0.1 : -0.1);
-                if (val >= 0.5) {
-                    storeRefs[key].value = Math.round(val * 10) / 10;
-                    store();
-                }
+        const showFontRange = ref(false);
+        const fontControlEl = ref(null);
+        let hideFontRangeTimer = null;
+
+        function keepFontRangeOpen() {
+            if (hideFontRangeTimer) {
+                clearTimeout(hideFontRangeTimer);
+                hideFontRangeTimer = null;
             }
         }
 
-        const fontButtonCtl = computed(() => {
-            const key = fontSizeMap[refs.fontPos.value];
-            return storeRefs[key].value <= 0.5;
+        function openFontRange() {
+            keepFontRangeOpen();
+            showFontRange.value = true;
+        }
+
+        function startHideFontRange() {
+            keepFontRangeOpen();
+            hideFontRangeTimer = setTimeout(() => {
+                showFontRange.value = false;
+                hideFontRangeTimer = null;
+            }, 800);
+        }
+
+        function handleFontRangeOutsideClick(event) {
+            if (!showFontRange.value) return;
+            if (fontControlEl.value && !fontControlEl.value.contains(event.target)) {
+                keepFontRangeOpen();
+                showFontRange.value = false;
+            }
+        }
+
+        const currentFontSize = computed({
+            get() {
+                const key = fontSizeMap[refs.fontPos.value];
+                return key ? Number(storeRefs[key].value) || 1 : 1;
+            },
+            set(val) {
+                const key = fontSizeMap[refs.fontPos.value];
+                const num = Math.round(Number(val) * 10) / 10;
+                if (key && !Number.isNaN(num) && num >= 0.5) {
+                    storeRefs[key].value = num;
+                }
+            }
         });
+
+        const isDefaultFontSize = computed(() => {
+            const def = defaultFontSizeMap[refs.fontPos.value];
+            return def === undefined || currentFontSize.value === def;
+        });
+
+        function resetFontSize() {
+            const key = fontSizeMap[refs.fontPos.value];
+            const def = defaultFontSizeMap[refs.fontPos.value];
+            if (key && def !== undefined && storeRefs[key].value !== def) {
+                storeRefs[key].value = def;
+                store();
+            }
+            keepFontRangeOpen();
+        }
 
         const hasValidColors = computed(() => {
             if (!storeRefs.colors.value) return false;
@@ -2280,6 +2355,11 @@ export default {
         }
 
         function handleHistoryKeydown(event) {
+            if (event.key === 'Escape' && showFontRange.value) {
+                keepFontRangeOpen();
+                showFontRange.value = false;
+                return;
+            }
             if (showGroupModal.value) {
                 if (event.key === 'Escape') {
                     closeGroupModal();
@@ -2334,6 +2414,7 @@ export default {
             document.body.addEventListener('dragover', handleBodyDragOver);
             document.body.addEventListener('drop', handleBodyDrop);
             globalThis.addEventListener('paste', handleGlobalPaste);
+            document.addEventListener('click', handleFontRangeOutsideClick);
             window.addEventListener('keydown', handleHistoryKeydown);
             window.addEventListener('beforeprint', handleBeforePrint);
             window.addEventListener('afterprint', resetPrintLayout);
@@ -2347,6 +2428,7 @@ export default {
             document.body.removeEventListener('dragover', handleBodyDragOver);
             document.body.removeEventListener('drop', handleBodyDrop);
             globalThis.removeEventListener('paste', handleGlobalPaste);
+            document.removeEventListener('click', handleFontRangeOutsideClick);
             window.removeEventListener('keydown', handleHistoryKeydown);
             window.removeEventListener('beforeprint', handleBeforePrint);
             window.removeEventListener('afterprint', resetPrintLayout);
@@ -2424,8 +2506,14 @@ export default {
             dragStart,
             drop,
             toggleColor,
-            adujstFont,
-            fontButtonCtl,
+            currentFontSize,
+            isDefaultFontSize,
+            resetFontSize,
+            showFontRange,
+            fontControlEl,
+            openFontRange,
+            keepFontRangeOpen,
+            startHideFontRange,
             hasValidColors,
             nameBtnCtlChange,
             binGo,
